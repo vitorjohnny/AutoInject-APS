@@ -1,0 +1,137 @@
+<button
+  type="button"
+  class="sidebar__toggle"
+  [attr.aria-expanded]="open()"
+  aria-controls="app-sidebar"
+  [attr.aria-label]="open() ? 'Fechar menu de navegação' : 'Abrir menu de navegação'"
+  (click)="toggle()"
+>
+  <i class="pi" [ngClass]="open() ? 'pi-times' : 'pi-bars'" aria-hidden="true"></i>
+</button>
+
+@if (open()) {
+  <div class="sidebar__backdrop" (click)="close()" aria-hidden="true"></div>
+}
+
+<aside
+  class="sidebar"
+  id="app-sidebar"
+  [class.sidebar--open]="open()"
+  [class.sidebar--expanded]="expanded()"
+  aria-label="Menu principal"
+>
+  <div class="sidebar__brand">
+    <a class="sidebar__logo" routerLink="/" [attr.title]="brandTitle" [attr.aria-label]="brandTitle">
+      <img src="images/logo.svg" alt="" />
+    </a>
+    <div class="sidebar__brand-text">
+      <p class="sidebar__title">{{ brandTitle }}</p>
+      <p class="sidebar__subtitle">{{ brandSubtitle }}</p>
+    </div>
+    <button
+      type="button"
+      class="sidebar__expand"
+      [attr.aria-expanded]="expanded()"
+      aria-controls="app-sidebar"
+      [attr.aria-label]="expanded() ? 'Recolher menu' : 'Expandir menu'"
+      [attr.title]="expanded() ? 'Recolher menu' : 'Expandir menu'"
+      (click)="toggleExpand()"
+    >
+      <i class="pi" [ngClass]="expanded() ? 'pi-angle-left' : 'pi-angle-right'" aria-hidden="true"></i>
+    </button>
+  </div>
+
+  <nav class="sidebar__nav" aria-label="Navegação principal">
+    @for (item of mainItems; track item.label) {
+      <a
+        class="sidebar__item"
+        [routerLink]="item.route"
+        routerLinkActive="sidebar__item--active"
+        [routerLinkActiveOptions]="{ exact: item.route === '/' }"
+        [attr.title]="item.label"
+        [attr.aria-label]="item.label"
+      >
+        <i class="sidebar__icon" [ngClass]="item.icon" aria-hidden="true"></i>
+        <span class="sidebar__label">{{ item.label }}</span>
+        <span class="sidebar__tooltip" aria-hidden="true">{{ item.label }}</span>
+      </a>
+    }
+  </nav>
+
+  @for (section of sections; track section.title) {
+    <div class="sidebar__section">
+      @if (section.title) {
+        <p class="sidebar__section-title">{{ section.title }}</p>
+      }
+
+      @for (item of section.items; track item.label) {
+        <a
+          class="sidebar__item"
+          [routerLink]="item.route"
+          routerLinkActive="sidebar__item--active"
+          [attr.title]="item.label"
+          [attr.aria-label]="item.label"
+        >
+          @if (item.icon && !item.dotColor) {
+            <i class="sidebar__icon" [ngClass]="item.icon" aria-hidden="true"></i>
+          }
+          @if (item.dotColor) {
+            <span class="sidebar__dot" [style.background]="item.dotColor" aria-hidden="true"></span>
+          }
+          <span class="sidebar__label">{{ item.label }}</span>
+          <span class="sidebar__tooltip" aria-hidden="true">{{ item.label }}</span>
+        </a>
+      }
+      <span class="sidebar__divider" aria-hidden="true"></span>
+    </div>
+  }
+
+  <div class="sidebar__base">
+    <span class="sidebar__divider" aria-hidden="true"></span>
+
+    <div class="sidebar__notice">
+      <button
+        type="button"
+        class="sidebar__item sidebar__item--base sidebar__bell"
+        [class.sidebar__bell--open]="noticesOpen()"
+        [attr.aria-expanded]="noticesOpen()"
+        [attr.aria-label]="notices().length ? 'Notificações (' + notices().length + ' não lidas)' : 'Notificações'"
+        (click)="toggleNotices()"
+      >
+        <i class="sidebar__icon pi pi-bell" aria-hidden="true"></i>
+        @if (notices().length) {
+          <span class="sidebar__badge" aria-hidden="true">{{ notices().length }}</span>
+        }
+        <span class="sidebar__label">Notificações</span>
+        <span class="sidebar__tooltip" aria-hidden="true">Notificações</span>
+      </button>
+
+      @if (noticesOpen()) {
+        <div class="sidebar__notices" role="menu" aria-label="Lista de notificações">
+          @if (!notices().length) {
+            <p class="sidebar__notices-empty">Sem alertas no momento.</p>
+          }
+          @for (n of notices(); track n.id) {
+            <a class="sidebar__notice-item" [routerLink]="n.route" [attr.data-tone]="n.tone" role="menuitem">
+              <span class="sidebar__notice-dot" aria-hidden="true"></span>
+              <span>{{ n.label }}</span>
+            </a>
+          }
+        </div>
+      }
+    </div>
+
+    <a
+      class="sidebar__item sidebar__item--base"
+      routerLink="/"
+      routerLinkActive="sidebar__item--active"
+      [routerLinkActiveOptions]="{ exact: true }"
+      title="Início"
+      aria-label="Ir para o início"
+    >
+      <i class="sidebar__icon pi pi-home" aria-hidden="true"></i>
+      <span class="sidebar__label">Início</span>
+      <span class="sidebar__tooltip" aria-hidden="true">Início</span>
+    </a>
+  </div>
+</aside>

@@ -1,0 +1,454 @@
+// Estilos globais do AutoInject APS — Industrial Premium
+
+@use 'variable' as *;
+
+html,
+body {
+    height: 100%;
+    margin: 0;
+    font-family: system-ui, -apple-system, 'Segoe UI', sans-serif;
+    background:
+        radial-gradient(1200px 600px at 15% -10%, rgba(0, 212, 255, 0.06), transparent 55%),
+        radial-gradient(900px 500px at 100% 0%, rgba(0, 212, 255, 0.03), transparent 50%),
+        var(--makko-bg);
+    color: var(--makko-text-primary);
+    color-scheme: dark;
+    -webkit-font-smoothing: antialiased;
+}
+
+// Foco visível consistente em todo o app
+:focus-visible {
+    outline: 2px solid var(--makko-accent);
+    outline-offset: 2px;
+}
+
+:focus:not(:focus-visible) {
+    outline: none;
+}
+
+// Scrollbars discretas no estilo industrial
+* {
+    scrollbar-width: thin;
+    scrollbar-color: var(--makko-border-strong) transparent;
+}
+
+*::-webkit-scrollbar {
+    width: 10px;
+    height: 10px;
+}
+
+*::-webkit-scrollbar-track {
+    background: transparent;
+}
+
+*::-webkit-scrollbar-thumb {
+    background: var(--makko-border-strong);
+    border-radius: 8px;
+    border: 2px solid transparent;
+    background-clip: content-box;
+}
+
+*::-webkit-scrollbar-thumb:hover {
+    background: var(--makko-border-strong);
+    background-clip: content-box;
+}
+
+// Respeita preferência por menos animação
+@media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+        scroll-behavior: auto !important;
+    }
+}
+
+// Skip link — primeiro focável da página
+.skip-link {
+    position: absolute;
+    left: -9999px;
+    top: 0;
+    z-index: 10000;
+    padding: 10px 16px;
+    background: var(--makko-accent);
+    color: var(--makko-accent-contrast);
+    font-weight: 600;
+    text-decoration: none;
+    border-radius: 0 0 var(--makko-radius-sm) 0;
+}
+
+.skip-link:focus {
+    left: 0;
+}
+
+// Utilitário para texto disponível apenas para leitores de tela
+.sr-only {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    padding: 0;
+    margin: -1px;
+    overflow: hidden;
+    clip: rect(0, 0, 0, 0);
+    white-space: nowrap;
+    border: 0;
+}
+
+// ---------- Entrada sutil de páginas ----------
+@keyframes makko-fade-up {
+    from {
+        opacity: 0;
+        transform: translateY(8px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+app-page-header,
+.hero,
+.kpis,
+.shortcuts {
+    animation: makko-fade-up 0.35s var(--makko-ease-out) both;
+}
+
+.kpis {
+    animation-delay: 0.05s;
+}
+
+.shortcuts {
+    animation-delay: 0.1s;
+}
+
+// ---------- Moldura / chassi do app ----------
+// (definida em app/app.css — mantida lá para evitar duplicação)
+
+// ---------- Grid bento (área principal) ----------
+.bento {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) var(--makko-bento-side);
+    grid-template-areas:
+        'header header'
+        'main side'
+        'bottom bottom';
+    gap: var(--makko-gap);
+    align-content: start;
+    align-items: start;
+}
+
+.bento__header {
+    grid-area: header;
+    min-width: 0;
+}
+
+.bento__main {
+    grid-area: main;
+    min-width: 0;
+}
+
+.bento__side {
+    grid-area: side;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    gap: var(--makko-gap);
+}
+
+.bento__bottom {
+    grid-area: bottom;
+    min-width: 0;
+}
+
+.bento__main--full {
+    grid-column: 1 / -1;
+}
+
+.bento__side .stat-strip {
+    grid-template-columns: 1fr;
+}
+
+.bento__side app-stat-strip {
+    margin-bottom: 0;
+}
+
+@media (max-width: 960px) {
+    .bento {
+        grid-template-columns: 1fr;
+        grid-template-areas:
+            'header'
+            'main'
+            'side'
+            'bottom';
+    }
+}
+
+// ---------- Painel padrão (listagens, forms, gantt) ----------
+// Aplicado globalmente; regras de componente mais específicas sobrescrevem.
+.panel {
+    position: relative;
+    background: var(--makko-surface-gradient);
+    border: 1px solid var(--makko-border);
+    border-radius: var(--makko-radius-card);
+    box-shadow: var(--makko-shadow-sm), var(--makko-inset-highlight);
+}
+
+// Filete de topo com gradiente accent — assinatura industrial
+.panel::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 2px;
+    background: linear-gradient(
+        90deg,
+        transparent 0%,
+        var(--makko-accent) 18%,
+        rgba(0, 212, 255, 0.35) 55%,
+        transparent 100%
+    );
+    opacity: 0.75;
+    pointer-events: none;
+}
+
+// ---------- PrimeNG — overrides globais ----------
+// Tabela
+.p-datatable,
+.p-table {
+    --p-datatable-header-background: transparent;
+    --p-datatable-header-color: var(--makko-text-secondary);
+    --p-datatable-row-hover-background: rgba(0, 212, 255, 0.05);
+    --p-datatable-striped-row-background: rgba(255, 255, 255, 0.02);
+}
+
+.p-datatable .p-datatable-thead > tr > th,
+.p-table thead th {
+    background: rgba(0, 0, 0, 0.28) !important;
+    color: var(--makko-text-muted) !important;
+    font-size: 11px !important;
+    font-weight: 700 !important;
+    letter-spacing: 0.07em !important;
+    text-transform: uppercase !important;
+    border-color: var(--makko-border) !important;
+    border-bottom: 1px solid var(--makko-border-strong) !important;
+    padding: 12px 14px !important;
+}
+
+.p-datatable .p-datatable-tbody > tr,
+.p-table tbody tr {
+    transition: background var(--makko-transition);
+    border-bottom-color: var(--makko-border) !important;
+}
+
+.p-datatable .p-datatable-tbody > tr > td,
+.p-table tbody td {
+    border-color: var(--makko-border) !important;
+    padding: 12px 14px !important;
+    color: var(--makko-text-secondary);
+}
+
+.p-datatable .p-datatable-tbody > tr:last-child {
+    border-bottom: none;
+}
+
+.p-table thead th.col-sort {
+    cursor: pointer;
+    user-select: none;
+    white-space: nowrap;
+    transition: color var(--makko-transition);
+}
+
+.p-table thead th.col-sort:hover,
+.p-table thead th.col-sort:focus-visible {
+    color: var(--makko-accent) !important;
+}
+
+.col-sort__label {
+    vertical-align: middle;
+}
+
+.col-sort__icon {
+    margin-left: 6px;
+    font-size: 10px;
+    opacity: 0.75;
+    vertical-align: middle;
+}
+
+// Botões Primeng — pílula com profundidade sutil
+.p-button {
+    border-radius: 999px !important;
+    font-weight: 600 !important;
+    letter-spacing: 0.01em;
+    transition:
+        transform var(--makko-transition),
+        box-shadow var(--makko-transition),
+        background var(--makko-transition),
+        border-color var(--makko-transition);
+}
+
+.p-button:not(.p-button-text):not(.p-button-link):not(.p-button-ghost) {
+    box-shadow: var(--makko-shadow-sm) !important;
+}
+
+.p-button:not(.p-button-text):not(.p-button-link):not(.p-button-ghost):not(.p-button-loading):hover {
+    transform: translateY(-1px);
+    box-shadow: var(--makko-shadow) !important;
+}
+
+.p-button-primary,
+.p-button:not(.p-button-secondary):not(.p-button-danger):not(.p-button-success):not(.p-button-help):not(.p-button-warning):not(.p-button-info):not(.p-button-danger):not(.p-button-text):not(.p-button-link):not(.p-button-outlined):not(.p-button-ghost) {
+    background: linear-gradient(180deg, var(--makko-accent-strong) 0%, var(--makko-accent) 100%) !important;
+    border: none !important;
+    color: var(--makko-accent-contrast) !important;
+}
+
+.p-button-primary:hover,
+.p-button:not(.p-button-secondary):not(.p-button-danger):not(.p-button-success):not(.p-button-help):not(.p-button-warning):not(.p-button-info):not(.p-button-text):not(.p-button-link):not(.p-button-outlined):not(.p-button-ghost):not(.p-button-loading):hover {
+    background: linear-gradient(180deg, var(--makko-accent-strong) 0%, var(--makko-accent-strong) 100%) !important;
+}
+
+// Inputs
+.p-inputtext,
+.p-select-label,
+.p-inputnumber-input,
+.p-textarea {
+    background: rgba(0, 0, 0, 0.25) !important;
+    border-color: var(--makko-border) !important;
+    border-radius: 999px !important;
+    transition:
+        border-color var(--makko-transition),
+        box-shadow var(--makko-transition),
+        background var(--makko-transition);
+}
+
+.p-inputtext:hover,
+.p-select:hover .p-select-label,
+.p-inputnumber:hover .p-inputnumber-input {
+    border-color: var(--makko-border-strong) !important;
+}
+
+.p-inputtext:focus,
+.p-select.p-focus .p-select-label,
+.p-inputnumber.p-inputnumber-focus .p-inputnumber-input,
+.p-textarea:focus {
+    border-color: var(--makko-accent) !important;
+    box-shadow: 0 0 0 3px var(--makko-accent-dim) !important;
+}
+
+// Toast / ConfirmDialog — elevação
+.p-toast {
+    border-radius: var(--makko-radius) !important;
+}
+
+.p-toast .p-toast-message {
+    border: 1px solid var(--makko-border) !important;
+    border-radius: var(--makko-radius) !important;
+    box-shadow: var(--makko-shadow-lg) !important;
+    overflow: hidden;
+}
+
+.p-dialog {
+    border: 1px solid var(--makko-border) !important;
+    border-radius: var(--makko-radius-card) !important;
+    box-shadow: var(--makko-shadow-lg) !important;
+    background: var(--makko-surface) !important;
+}
+
+.p-dialog .p-dialog-header,
+.p-dialog .p-dialog-content {
+    background: transparent !important;
+}
+
+// Paginator
+.p-paginator {
+    background: transparent !important;
+    border: none !important;
+    border-top: 1px solid var(--makko-border) !important;
+    padding-top: 12px !important;
+    margin-top: 4px;
+}
+
+.p-paginator .p-paginator-page-selected {
+    background: var(--makko-accent-dim) !important;
+    color: var(--makko-accent) !important;
+    border-color: var(--makko-border-accent) !important;
+}
+
+// Tags de status — pílulas com leve brilho
+.p-tag {
+    border-radius: 999px !important;
+    font-weight: 600 !important;
+    font-size: 11px !important;
+    letter-spacing: 0.03em;
+    padding: 4px 10px !important;
+    border: 1px solid transparent;
+    text-transform: none;
+}
+
+.p-tag-success {
+    background: var(--makko-success-dim) !important;
+    color: var(--makko-success) !important;
+    border-color: rgba(74, 222, 128, 0.35) !important;
+}
+
+.p-tag-warn {
+    background: var(--makko-warn-dim) !important;
+    color: var(--makko-warn) !important;
+    border-color: rgba(251, 191, 36, 0.35) !important;
+}
+
+.p-tag-danger {
+    background: var(--makko-danger-dim) !important;
+    color: var(--makko-danger) !important;
+    border-color: rgba(248, 113, 113, 0.35) !important;
+}
+
+.p-tag-info {
+    background: var(--makko-info-dim) !important;
+    color: var(--makko-info) !important;
+    border-color: rgba(96, 165, 250, 0.35) !important;
+}
+
+.p-tag-secondary,
+.p-tag-contrast {
+    background: rgba(255, 255, 255, 0.06) !important;
+    color: var(--makko-text-muted) !important;
+    border-color: var(--makko-border-strong) !important;
+}
+
+// Select / dropdown elevado
+.p-select-panel,
+.p-autocomplete-panel,
+.p-datepicker-panel {
+    border: 1px solid var(--makko-border) !important;
+    border-radius: var(--makko-radius) !important;
+    box-shadow: var(--makko-shadow-lg) !important;
+    background: var(--makko-surface-raised) !important;
+}
+
+.p-select-option {
+    border-radius: 6px !important;
+}
+
+.p-select-option:not(.p-select-option-selected):not(.p-focus):hover {
+    background: var(--makko-accent-dim) !important;
+}
+
+.p-select-option-selected {
+    background: var(--makko-accent-dim) !important;
+    color: var(--makko-accent) !important;
+}
+
+// Skeleton
+.p-skeleton {
+    border-radius: 8px !important;
+    background: linear-gradient(
+        90deg,
+        rgba(255, 255, 255, 0.04) 25%,
+        rgba(255, 255, 255, 0.09) 50%,
+        rgba(255, 255, 255, 0.04) 75%
+    ) !important;
+}
