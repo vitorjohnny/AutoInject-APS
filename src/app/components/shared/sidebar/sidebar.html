@@ -1,0 +1,49 @@
+<aside
+  class="sticky top-0 flex h-screen w-20 shrink-0 flex-col border-r border-dark/5 bg-surface transition-[width] duration-200 ease-out lg:w-[230px]"
+>
+  <div class="flex items-center gap-3 px-2 py-5 lg:px-3">
+    <span
+      class="flex size-9 shrink-0 items-center justify-center overflow-hidden rounded-xl bg-logo-bg lg:size-[60px]"
+    >
+      <img class="h-full w-full object-contain" src="assets/images/logo.svg" alt="AutoInject APS" />
+    </span>
+    <div class="hidden min-w-0 flex-col lg:flex">
+      <strong class="truncate text-sm font-bold text-dark">AutoInject APS</strong>
+      <small class="truncate text-[11px] text-muted">Controle operacional</small>
+    </div>
+  </div>
+
+  <nav class="flex-1 overflow-y-auto px-2 py-2 lg:px-3" aria-label="Menu principal">
+    <ul class="flex flex-col gap-1">
+      @for (item of items; track item.route) {
+        <li>
+          <a
+            class="flex h-10 items-center justify-center gap-3 rounded-xl text-sm font-medium text-dark/70 transition-colors duration-150 hover:bg-dark/5 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary lg:justify-start lg:px-3"
+            [routerLink]="item.route"
+            routerLinkActive="bg-primary! text-white! hover:bg-primary!"
+            [routerLinkActiveOptions]="{ exact: true }"
+            ariaCurrentWhenActive="page"
+            [attr.title]="item.label"
+          >
+            <svg [lucideIcon]="item.icon" [size]="18" class="shrink-0" />
+            <span class="hidden truncate lg:inline">{{ item.label }}</span>
+          </a>
+        </li>
+      }
+    </ul>
+  </nav>
+
+  <div class="border-t border-dark/5 px-2 py-3 lg:px-3">
+    <a
+      class="flex h-10 items-center justify-center gap-3 rounded-xl text-sm font-medium text-dark/70 transition-colors duration-150 hover:bg-dark/5 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary lg:justify-start lg:px-3"
+      routerLink="/parametros"
+      routerLinkActive="bg-primary! text-white! hover:bg-primary!"
+      [routerLinkActiveOptions]="{ exact: true }"
+      ariaCurrentWhenActive="page"
+      title="Configurações"
+    >
+      <svg lucideSettings [size]="18" class="shrink-0" />
+      <span class="hidden lg:inline">Configurações</span>
+    </a>
+  </div>
+</aside>

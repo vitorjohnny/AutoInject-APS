@@ -1,1 +1,51 @@
-/* You can add global styles to this file, and also import other style files */
+/* Estilos globais: Tailwind v4 + tokens do projeto no bloco @theme */
+@import 'tailwindcss';
+
+@theme static {
+  --font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+
+  --color-bg: #e5e3e7;
+  --color-surface: #ffffff;
+  --color-primary: #4f52e0;
+  --color-dark: #232522;
+  --color-muted: #9a9a9a;
+  --color-logo-bg: #1e1b3a;
+
+  --sidebar-width: 260px;
+  --brand-mark-size: 42px;
+
+  --radius-sm: 10px;
+  --radius-md: 12px;
+  --radius-lg: 24px;
+  --space-xs: 4px;
+  --space-sm: 8px;
+  --space-md: 16px;
+  --space-lg: 24px;
+  --space-xl: 32px;
+
+  --transition: 0.2s ease;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  margin: 0;
+  padding: 0;
+  min-height: 100%;
+}
+
+body {
+  font-family: var(--font-family);
+  background: var(--color-bg);
+  color: var(--color-dark);
+}
+
+img {
+  display: block;
+  max-width: 100%;
+}
