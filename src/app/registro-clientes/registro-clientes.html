@@ -1,0 +1,131 @@
+<section class="page">
+  <header class="topbar">
+    <div class="topbar__info">
+      <span class="topbar__label">PLANEJAMENTO INDUSTRIAL</span>
+      <strong class="topbar__titulo">Ambiente de demonstração</strong>
+    </div>
+
+    <div class="topbar__usuario">
+      <span>Equipe MAKKO</span>
+      <div class="topbar__avatar" aria-hidden="true">MK</div>
+    </div>
+  </header>
+
+  <header class="page__header">
+    <p class="eyebrow">Cadastros</p>
+    <h1>Inserir cliente</h1>
+    <p class="subtitle">Preencha os campos para simular a inclusão de um novo registro.</p>
+  </header>
+
+  <form class="card" [formGroup]="form" (ngSubmit)="onSubmit()" novalidate>
+    <div class="card__header">
+      <div>
+        <h2>Dados do registro</h2>
+        <p>Campos marcados com * são obrigatórios</p>
+      </div>
+      <span class="badge">ID: gerado automaticamente</span>
+    </div>
+
+    <div class="card__body">
+      @if (erro()) {
+        <p class="error" role="alert">{{ erro() }}</p>
+      }
+
+      @if (confirmado() && !salvando()) {
+        <p class="success" role="status">Cliente cadastrado com sucesso! Redirecionando...</p>
+      }
+
+      <div class="grid">
+        <div class="field">
+          <label for="codigo">Código <span class="req" aria-hidden="true">*</span></label>
+          <input type="text" autocomplete="off" id="codigo" formControlName="codigo" class="control"
+            [class.is-invalid]="isInvalid('codigo')"
+            [attr.aria-invalid]="isInvalid('codigo')"
+            [attr.aria-describedby]="isInvalid('codigo') ? 'codigo-error' : null" />
+          @if (isInvalid('codigo')) {
+            <small class="error" id="codigo-error" role="alert">{{ errorMessage('codigo') }}</small>
+          }
+        </div>
+
+        <div class="field">
+          <label for="razaoSocial">Razão social <span class="req" aria-hidden="true">*</span></label>
+          <input type="text" autocomplete="off" id="razaoSocial" formControlName="razaoSocial" class="control"
+            [class.is-invalid]="isInvalid('razaoSocial')"
+            [attr.aria-invalid]="isInvalid('razaoSocial')"
+            [attr.aria-describedby]="isInvalid('razaoSocial') ? 'razaoSocial-error' : null" />
+          @if (isInvalid('razaoSocial')) {
+            <small class="error" id="razaoSocial-error" role="alert">{{ errorMessage('razaoSocial') }}</small>
+          }
+        </div>
+
+        <div class="field">
+          <label for="nomeFantasia">Nome fantasia</label>
+          <input type="text" autocomplete="off" id="nomeFantasia" formControlName="nomeFantasia" class="control"
+            [class.is-invalid]="isInvalid('nomeFantasia')"
+            [attr.aria-invalid]="isInvalid('nomeFantasia')"
+            [attr.aria-describedby]="isInvalid('nomeFantasia') ? 'nomeFantasia-error' : null" />
+          @if (isInvalid('nomeFantasia')) {
+            <small class="error" id="nomeFantasia-error" role="alert">{{ errorMessage('nomeFantasia') }}</small>
+          }
+        </div>
+
+        <div class="field">
+          <label for="cnpj">CNPJ</label>
+          <input type="text" autocomplete="off" id="cnpj" formControlName="cnpj" class="control"
+            [class.is-invalid]="isInvalid('cnpj')"
+            [attr.aria-invalid]="isInvalid('cnpj')"
+            [attr.aria-describedby]="isInvalid('cnpj') ? 'cnpj-error' : null" />
+          @if (isInvalid('cnpj')) {
+            <small class="error" id="cnpj-error" role="alert">{{ errorMessage('cnpj') }}</small>
+          }
+        </div>
+
+        <div class="field">
+          <label for="cidade">Cidade</label>
+          <input type="text" autocomplete="off" id="cidade" formControlName="cidade" class="control"
+            [class.is-invalid]="isInvalid('cidade')"
+            [attr.aria-invalid]="isInvalid('cidade')"
+            [attr.aria-describedby]="isInvalid('cidade') ? 'cidade-error' : null" />
+          @if (isInvalid('cidade')) {
+            <small class="error" id="cidade-error" role="alert">{{ errorMessage('cidade') }}</small>
+          }
+        </div>
+
+        <div class="field">
+          <label for="estado">Estado</label>
+          <select id="estado" formControlName="estado" class="control"
+            [class.is-invalid]="isInvalid('estado')"
+            [attr.aria-invalid]="isInvalid('estado')"
+            [attr.aria-describedby]="isInvalid('estado') ? 'estado-error' : null">
+            <option value="" disabled>Selecione...</option>
+            @for (opt of estadoOptions; track opt.value) {
+              <option [value]="opt.value">{{ opt.label }}</option>
+            }
+          </select>
+          @if (isInvalid('estado')) {
+            <small class="error" id="estado-error" role="alert">{{ errorMessage('estado') }}</small>
+          }
+        </div>
+
+        <div class="field field--full">
+          <label class="toggle" for="ativo">
+            <input id="ativo" type="checkbox" role="switch" class="toggle__input" formControlName="ativo" />
+            <span>Ativo</span>
+          </label>
+        </div>
+      </div>
+    </div>
+
+    <div class="card__footer">
+      <button type="button" class="btn btn--outline" (click)="onCancel()" [disabled]="salvando()">Cancelar</button>
+      <button type="submit" class="btn btn--primary" [disabled]="salvando()">
+        @if (salvando()) {
+          <span class="spinner" aria-hidden="true"></span>
+          Salvando...
+        } @else {
+          <span aria-hidden="true">✓</span> Confirmar inclusão
+        }
+      </button>
+    </div>
+  </form>
+</section>

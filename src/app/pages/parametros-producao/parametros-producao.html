@@ -1,0 +1,217 @@
+<div class="parametros">
+  <header class="parametros__topbar">
+    <div class="parametros__topbar-info">
+      <span class="parametros__topbar-label">PLANEJAMENTO INDUSTRIAL</span>
+      <strong class="parametros__topbar-titulo">Ambiente de demonstração</strong>
+    </div>
+
+    <div class="parametros__topbar-usuario">
+      <span>Equipe MAKKO</span>
+      <button
+        type="button"
+        class="parametros__topbar-tema"
+        title="Alternar tema"
+        aria-label="Alternar tema"
+      >
+        <svg lucideSun [size]="16" />
+      </button>
+      <div class="parametros__avatar" aria-hidden="true">MK</div>
+    </div>
+  </header>
+
+  <section class="parametros__cabecalho">
+    <div>
+      <span class="parametros__categoria">PRODUÇÃO</span>
+      <h1 class="parametros__titulo">Parâmetros de produção</h1>
+      <p class="parametros__subtitulo">
+        Consulte e organize os registros de parâmetros de produção.
+      </p>
+    </div>
+
+    <button type="button" class="parametros__botao-novo" (click)="novoRegistro()">
+      <svg lucidePlus [size]="16" />
+      Novo registro
+    </button>
+  </section>
+
+  <article class="parametros__card">
+    <div class="parametros__card-header">
+      <div>
+        <h2 class="parametros__card-titulo">Registros cadastrados</h2>
+        <p class="parametros__card-descricao">Dados ilustrativos para apresentação da interface</p>
+      </div>
+      <span class="parametros__badge">Sem persistência</span>
+    </div>
+
+    <hr class="parametros__divisor" />
+
+    <div class="parametros__controles">
+      <label class="parametros__exibir">
+        <span>Exibir</span>
+        <select
+          class="parametros__select-qtd"
+          [value]="tamanhoPagina"
+          (change)="mudarTamanhoPagina($any($event.target).value)"
+        >
+          @for (opcao of opcoesPagina; track opcao) {
+            <option [value]="opcao">{{ opcao }}</option>
+          }
+        </select>
+        <span>registros</span>
+      </label>
+
+      <div class="parametros__busca">
+        <svg lucideSearch class="parametros__busca-icone" [size]="16" />
+        <input
+          type="search"
+          class="parametros__busca-input"
+          placeholder="Buscar por produto, máquina ou molde"
+          aria-label="Pesquisar"
+          [value]="filtro"
+          (input)="aplicarFiltro($any($event.target).value)"
+        />
+      </div>
+    </div>
+
+    <div class="parametros__tabela-wrapper overflow-x-auto">
+      <table class="parametros__tabela w-full caption-bottom text-sm">
+        <thead class="[&_tr]:border-b [&_tr]:border-slate-200">
+          <tr>
+            <th scope="col" class="h-10 px-2 text-left align-middle font-medium text-slate-500">
+              <button type="button" class="parametros__th-btn" (click)="ordenarPor('id')">
+                ID
+                <svg [lucideIcon]="iconeOrdenacao('id')" [size]="12" />
+              </button>
+            </th>
+            <th scope="col" class="h-10 px-2 text-left align-middle font-medium text-slate-500">
+              <button type="button" class="parametros__th-btn" (click)="ordenarPor('produto')">
+                PRODUTO
+                <svg [lucideIcon]="iconeOrdenacao('produto')" [size]="12" />
+              </button>
+            </th>
+            <th scope="col" class="h-10 px-2 text-left align-middle font-medium text-slate-500">
+              <button
+                type="button"
+                class="parametros__th-btn"
+                (click)="ordenarPor('maquinaCodigo')"
+              >
+                MÁQUINA
+                <svg [lucideIcon]="iconeOrdenacao('maquinaCodigo')" [size]="12" />
+              </button>
+            </th>
+            <th scope="col" class="h-10 px-2 text-left align-middle font-medium text-slate-500">
+              <button type="button" class="parametros__th-btn" (click)="ordenarPor('moldeCodigo')">
+                MOLDE
+                <svg [lucideIcon]="iconeOrdenacao('moldeCodigo')" [size]="12" />
+              </button>
+            </th>
+            <th scope="col" class="h-10 px-2 text-right align-middle font-medium text-slate-500">
+              <button
+                type="button"
+                class="parametros__th-btn"
+                (click)="ordenarPor('cicloSegundos')"
+              >
+                CICLO
+                <svg [lucideIcon]="iconeOrdenacao('cicloSegundos')" [size]="12" />
+              </button>
+            </th>
+            <th scope="col" class="h-10 px-2 text-right align-middle font-medium text-slate-500">
+              AÇÕES
+            </th>
+          </tr>
+        </thead>
+
+        <tbody class="[&_tr:last-child]:border-b-0">
+          @for (parametro of paginaParametros; track parametro.id) {
+            <tr class="border-b border-slate-200 transition-colors hover:bg-slate-50">
+              <td class="p-2 align-middle">{{ parametro.id }}</td>
+              <td class="p-2 align-middle">{{ parametro.produto }}</td>
+              <td class="p-2 align-middle">{{ parametro.maquinaCodigo }}</td>
+              <td class="p-2 align-middle">{{ parametro.moldeCodigo }}</td>
+              <td class="p-2 align-middle text-right">{{ parametro.cicloSegundos }} s</td>
+              <td class="parametros__acoes p-2 align-middle">
+                <button
+                  type="button"
+                  class="parametros__acao"
+                  title="Editar parâmetro"
+                  aria-label="Editar parâmetro"
+                  (click)="editarParametro(parametro)"
+                >
+                  <svg lucidePencil [size]="16" />
+                </button>
+                <button
+                  type="button"
+                  class="parametros__acao parametros__acao--excluir"
+                  title="Excluir parâmetro"
+                  aria-label="Excluir parâmetro"
+                  (click)="excluirParametro(parametro)"
+                >
+                  <svg lucideTrash2 [size]="16" />
+                </button>
+              </td>
+            </tr>
+          } @empty {
+            <tr class="border-b border-slate-200">
+              <td
+                class="p-2 align-middle text-center text-slate-500"
+                [attr.colspan]="colunasExibidas.length + 1"
+              >
+                Nenhum registro encontrado.
+              </td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+
+    <div class="parametros__rodape">
+      <span class="parametros__contagem">
+        Exibindo {{ inicioRegistro }} a {{ fimRegistro }} de {{ totalRegistros }} registros
+      </span>
+
+      <nav class="parametros__paginacao" aria-label="Paginação de parâmetros de produção">
+        <button
+          type="button"
+          class="parametros__pagina-btn"
+          [disabled]="paginaAtual === 0"
+          (click)="primeiraPagina()"
+          aria-label="Primeira página"
+          title="Primeira página"
+        >
+          <svg lucideChevronsLeft [size]="16" />
+        </button>
+        <button
+          type="button"
+          class="parametros__pagina-btn"
+          [disabled]="paginaAtual === 0"
+          (click)="paginaAnterior()"
+          aria-label="Página anterior"
+          title="Página anterior"
+        >
+          <svg lucideChevronLeft [size]="16" />
+        </button>
+        <span class="parametros__pagina">Página {{ paginaAtual + 1 }} de {{ totalPaginas }}</span>
+        <button
+          type="button"
+          class="parametros__pagina-btn"
+          [disabled]="paginaAtual >= totalPaginas - 1"
+          (click)="proximaPagina()"
+          aria-label="Próxima página"
+          title="Próxima página"
+        >
+          <svg lucideChevronRight [size]="16" />
+        </button>
+        <button
+          type="button"
+          class="parametros__pagina-btn"
+          [disabled]="paginaAtual >= totalPaginas - 1"
+          (click)="ultimaPagina()"
+          aria-label="Última página"
+          title="Última página"
+        >
+          <svg lucideChevronsRight [size]="16" />
+        </button>
+      </nav>
+    </div>
+  </article>
+</div>

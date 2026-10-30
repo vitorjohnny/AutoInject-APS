@@ -1,1 +1,222 @@
-<p>produtos works!</p>
+<div class="produtos">
+  <header class="produtos__topbar">
+    <div class="produtos__topbar-info">
+      <span class="produtos__topbar-label">PLANEJAMENTO INDUSTRIAL</span>
+      <strong class="produtos__topbar-titulo">Ambiente de demonstração</strong>
+    </div>
+
+    <div class="produtos__topbar-usuario">
+      <span>Equipe MAKKO</span>
+      <button
+        type="button"
+        class="produtos__topbar-tema"
+        title="Alternar tema"
+        aria-label="Alternar tema"
+      >
+        <svg lucideMoon [size]="16" />
+      </button>
+      <div class="produtos__avatar" aria-hidden="true">MK</div>
+    </div>
+  </header>
+
+  <section class="produtos__cabecalho">
+    <div>
+      <span class="produtos__categoria">CADASTROS</span>
+      <h1 class="produtos__titulo">Produtos</h1>
+      <p class="produtos__subtitulo">Consulte e organize os registros de produtos.</p>
+    </div>
+
+    <button type="button" class="produtos__botao-novo" (click)="novoRegistro()">
+      <svg lucidePlus [size]="16" />
+      Novo registro
+    </button>
+  </section>
+
+  <article class="produtos__card">
+    <div class="produtos__card-header">
+      <div>
+        <h2 class="produtos__card-titulo">Registros cadastrados</h2>
+        <p class="produtos__card-descricao">Dados carregados do banco de dados via API</p>
+      </div>
+      <span class="produtos__badge">Com persistência</span>
+    </div>
+
+    <hr class="produtos__divisor" />
+
+    <div class="produtos__controles">
+      <label class="produtos__exibir">
+        <span>Exibir</span>
+        <select
+          class="produtos__select-qtd"
+          [value]="tamanhoPagina"
+          (change)="mudarTamanhoPagina($any($event.target).value)"
+        >
+          @for (opcao of opcoesPagina; track opcao) {
+            <option [value]="opcao">{{ opcao }}</option>
+          }
+        </select>
+        <span>registros</span>
+      </label>
+
+      <div class="produtos__busca">
+        <svg lucideSearch class="produtos__busca-icone" [size]="16" />
+        <input
+          type="search"
+          class="produtos__busca-input"
+          placeholder="Buscar por código, descrição ou unidade"
+          aria-label="Pesquisar"
+          [value]="filtro"
+          (input)="aplicarFiltro($any($event.target).value)"
+        />
+      </div>
+    </div>
+
+    <div class="produtos__tabela-wrapper overflow-x-auto">
+      <table class="produtos__tabela w-full caption-bottom text-sm">
+        <thead class="[&_tr]:border-b [&_tr]:border-slate-200">
+          <tr>
+            <th scope="col" class="h-10 px-2 text-left align-middle font-medium text-slate-500">
+              <button type="button" class="produtos__th-btn" (click)="ordenarPor('id')">
+                ID
+                <svg [lucideIcon]="iconeOrdenacao('id')" [size]="12" />
+              </button>
+            </th>
+            <th scope="col" class="h-10 px-2 text-left align-middle font-medium text-slate-500">
+              <button type="button" class="produtos__th-btn" (click)="ordenarPor('codigo')">
+                CÓDIGO
+                <svg [lucideIcon]="iconeOrdenacao('codigo')" [size]="12" />
+              </button>
+            </th>
+            <th scope="col" class="h-10 px-2 text-left align-middle font-medium text-slate-500">
+              <button type="button" class="produtos__th-btn" (click)="ordenarPor('descricao')">
+                DESCRIÇÃO
+                <svg [lucideIcon]="iconeOrdenacao('descricao')" [size]="12" />
+              </button>
+            </th>
+            <th scope="col" class="h-10 px-2 text-left align-middle font-medium text-slate-500">
+              <button type="button" class="produtos__th-btn" (click)="ordenarPor('unidadeMedida')">
+                UNIDADE
+                <svg [lucideIcon]="iconeOrdenacao('unidadeMedida')" [size]="12" />
+              </button>
+            </th>
+            <th scope="col" class="h-10 px-2 text-left align-middle font-medium text-slate-500">
+              <button type="button" class="produtos__th-btn" (click)="ordenarPor('montado')">
+                MONTADO
+                <svg [lucideIcon]="iconeOrdenacao('montado')" [size]="12" />
+              </button>
+            </th>
+            <th scope="col" class="h-10 px-2 text-left align-middle font-medium text-slate-500">
+              <button type="button" class="produtos__th-btn" (click)="ordenarPor('ativo')">
+                STATUS
+                <svg [lucideIcon]="iconeOrdenacao('ativo')" [size]="12" />
+              </button>
+            </th>
+            <th scope="col" class="h-10 px-2 text-right align-middle font-medium text-slate-500">
+              AÇÕES
+            </th>
+          </tr>
+        </thead>
+
+        <tbody class="[&_tr:last-child]:border-b-0">
+          @for (produto of paginaProdutos; track produto.id) {
+            <tr class="border-b border-slate-200 transition-colors hover:bg-slate-50">
+              <td class="p-2 align-middle text-right">{{ produto.id }}</td>
+              <td class="p-2 align-middle">{{ produto.codigo }}</td>
+              <td class="p-2 align-middle">{{ produto.descricao }}</td>
+              <td class="p-2 align-middle">{{ produto.unidadeMedida || '-' }}</td>
+              <td class="p-2 align-middle">
+                <span class="font-medium" [class.text-emerald-600]="produto.montado" [class.text-slate-500]="!produto.montado">
+                  {{ produto.montado ? 'Sim' : 'Não' }}
+                </span>
+              </td>
+              <td class="p-2 align-middle">
+                <span class="font-medium" [class.text-emerald-600]="produto.ativo" [class.text-slate-500]="!produto.ativo">
+                  {{ produto.ativo ? 'Ativo' : 'Inativo' }}
+                </span>
+              </td>
+              <td class="produtos__acoes p-2 align-middle">
+                <button
+                  type="button"
+                  class="produtos__acao"
+                  title="Editar produto"
+                  aria-label="Editar produto"
+                  (click)="editarProduto(produto)"
+                >
+                  <svg lucidePencil [size]="16" />
+                </button>
+                <button
+                  type="button"
+                  class="produtos__acao produtos__acao--excluir"
+                  title="Excluir produto"
+                  aria-label="Excluir produto"
+                  (click)="excluirProduto(produto)"
+                >
+                  <svg lucideTrash2 [size]="16" />
+                </button>
+              </td>
+            </tr>
+          } @empty {
+            <tr class="border-b border-slate-200">
+              <td
+                class="p-2 align-middle text-center text-slate-500"
+                [attr.colspan]="colunasExibidas.length + 1"
+              >
+                Nenhum registro encontrado.
+              </td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+
+    <div class="produtos__rodape">
+      <span class="produtos__contagem">
+        Exibindo {{ inicioRegistro }} a {{ fimRegistro }} de {{ totalRegistros }} registros
+      </span>
+
+      <nav class="produtos__paginacao" aria-label="Paginação de produtos">
+        <button
+          type="button"
+          class="produtos__pagina-btn"
+          [disabled]="paginaAtual === 0"
+          (click)="primeiraPagina()"
+          aria-label="Primeira página"
+          title="Primeira página"
+        >
+          <svg lucideChevronsLeft [size]="16" />
+        </button>
+        <button
+          type="button"
+          class="produtos__pagina-btn"
+          [disabled]="paginaAtual === 0"
+          (click)="paginaAnterior()"
+          aria-label="Página anterior"
+          title="Página anterior"
+        >
+          <svg lucideChevronLeft [size]="16" />
+        </button>
+        <span class="produtos__pagina">Página {{ paginaAtual + 1 }} de {{ totalPaginas }}</span>
+        <button
+          type="button"
+          class="produtos__pagina-btn"
+          [disabled]="paginaAtual >= totalPaginas - 1"
+          (click)="proximaPagina()"
+          aria-label="Próxima página"
+          title="Próxima página"
+        >
+          <svg lucideChevronRight [size]="16" />
+        </button>
+        <button
+          type="button"
+          class="produtos__pagina-btn"
+          [disabled]="paginaAtual >= totalPaginas - 1"
+          (click)="ultimaPagina()"
+          aria-label="Última página"
+          title="Última página"
+        >
+          <svg lucideChevronsRight [size]="16" />
+        </button>
+      </nav>
+    </div>
+  </article>
+</div>

@@ -1,0 +1,109 @@
+<section class="page">
+  <header class="topbar">
+    <div class="topbar__info">
+      <span class="topbar__label">PLANEJAMENTO INDUSTRIAL</span>
+      <strong class="topbar__titulo">Ambiente de demonstração</strong>
+    </div>
+
+    <div class="topbar__usuario">
+      <span>Equipe MAKKO</span>
+      <div class="topbar__avatar" aria-hidden="true">MK</div>
+    </div>
+  </header>
+
+  <header class="page__header">
+    <p class="eyebrow">Administração</p>
+    <h1>Inserir usuário</h1>
+    <p class="subtitle">Preencha os campos para cadastrar um novo usuário.</p>
+  </header>
+
+  <form class="card" [formGroup]="form" (ngSubmit)="onSubmit()" novalidate>
+    <div class="card__header">
+      <div>
+        <h2>Dados do registro</h2>
+        <p>Campos marcados com * são obrigatórios</p>
+      </div>
+      <span class="badge">ID: gerado automaticamente</span>
+    </div>
+
+    <div class="card__body">
+      @if (erro()) {
+        <p class="error" role="alert">{{ erro() }}</p>
+      }
+
+      @if (confirmado() && !salvando()) {
+        <p class="success" role="status">Usuário cadastrado com sucesso! Redirecionando...</p>
+      }
+
+      <div class="grid">
+        <div class="field">
+          <label for="nome">Nome <span class="req" aria-hidden="true">*</span></label>
+          <input type="text" autocomplete="off" id="nome" formControlName="nome" class="control"
+            [class.is-invalid]="isInvalid('nome')"
+            [attr.aria-invalid]="isInvalid('nome')"
+            [attr.aria-describedby]="isInvalid('nome') ? 'nome-error' : null" />
+          @if (isInvalid('nome')) {
+            <small class="error" id="nome-error" role="alert">{{ errorMessage('nome') }}</small>
+          }
+        </div>
+
+        <div class="field">
+          <label for="email">E-mail <span class="req" aria-hidden="true">*</span></label>
+          <input type="email" autocomplete="off" id="email" formControlName="email" class="control"
+            [class.is-invalid]="isInvalid('email')"
+            [attr.aria-invalid]="isInvalid('email')"
+            [attr.aria-describedby]="isInvalid('email') ? 'email-error' : null" />
+          @if (isInvalid('email')) {
+            <small class="error" id="email-error" role="alert">{{ errorMessage('email') }}</small>
+          }
+        </div>
+
+        <div class="field">
+          <label for="senha">Senha <span class="req" aria-hidden="true">*</span></label>
+          <input type="password" autocomplete="off" id="senha" formControlName="senha" class="control"
+            [class.is-invalid]="isInvalid('senha')"
+            [attr.aria-invalid]="isInvalid('senha')"
+            [attr.aria-describedby]="isInvalid('senha') ? 'senha-error' : null" />
+          @if (isInvalid('senha')) {
+            <small class="error" id="senha-error" role="alert">{{ errorMessage('senha') }}</small>
+          }
+        </div>
+
+        <div class="field">
+          <label for="perfil">Perfil <span class="req" aria-hidden="true">*</span></label>
+          <select id="perfil" formControlName="perfil" class="control"
+            [class.is-invalid]="isInvalid('perfil')"
+            [attr.aria-invalid]="isInvalid('perfil')"
+            [attr.aria-describedby]="isInvalid('perfil') ? 'perfil-error' : null">
+            <option value="" disabled>Selecione...</option>
+            @for (p of perfis; track p.valor) {
+              <option [value]="p.valor">{{ p.rotulo }}</option>
+            }
+          </select>
+          @if (isInvalid('perfil')) {
+            <small class="error" id="perfil-error" role="alert">{{ errorMessage('perfil') }}</small>
+          }
+        </div>
+
+        <div class="field field--full">
+          <label class="toggle" for="ativo">
+            <input id="ativo" type="checkbox" role="switch" class="toggle__input" formControlName="ativo" />
+            <span>Ativo</span>
+          </label>
+        </div>
+      </div>
+    </div>
+
+    <div class="card__footer">
+      <button type="button" class="btn btn--outline" (click)="onCancel()" [disabled]="salvando()">Cancelar</button>
+      <button type="submit" class="btn btn--primary" [disabled]="salvando()">
+        @if (salvando()) {
+          <span class="spinner" aria-hidden="true"></span>
+          Salvando...
+        } @else {
+          <span aria-hidden="true">✓</span> Confirmar inclusão
+        }
+      </button>
+    </div>
+  </form>
+</section>

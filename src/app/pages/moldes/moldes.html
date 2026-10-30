@@ -1,1 +1,227 @@
-<p>moldes works!</p>
+<div class="moldes">
+  <header class="moldes__topbar">
+    <div class="moldes__topbar-info">
+      <span class="moldes__topbar-label">PLANEJAMENTO INDUSTRIAL</span>
+      <strong class="moldes__topbar-titulo">Ambiente de demonstração</strong>
+    </div>
+
+    <div class="moldes__topbar-usuario">
+      <span>Equipe MAKKO</span>
+      <button
+        type="button"
+        class="moldes__topbar-tema"
+        title="Alternar tema"
+        aria-label="Alternar tema"
+      >
+        <svg lucideSun [size]="16" />
+      </button>
+      <div class="moldes__avatar" aria-hidden="true">MK</div>
+    </div>
+  </header>
+
+  <section class="moldes__cabecalho">
+    <div>
+      <span class="moldes__categoria">PRODUÇÃO</span>
+      <h1 class="moldes__titulo">Moldes</h1>
+      <p class="moldes__subtitulo">Consulte e organize os registros de moldes.</p>
+    </div>
+
+    <button type="button" class="moldes__botao-novo" (click)="novoRegistro()">
+      <svg lucidePlus [size]="16" />
+      Novo registro
+    </button>
+  </section>
+
+  <article class="moldes__card">
+    <div class="moldes__card-header">
+      <div>
+        <h2 class="moldes__card-titulo">Registros cadastrados</h2>
+        <p class="moldes__card-descricao">Dados carregados do banco de dados via API</p>
+      </div>
+      <span class="moldes__badge">Com persistência</span>
+    </div>
+
+    <hr class="moldes__divisor" />
+
+    <div class="moldes__controles">
+      <label class="moldes__exibir">
+        <span>Exibir</span>
+        <select
+          class="moldes__select-qtd"
+          [value]="tamanhoPagina"
+          (change)="mudarTamanhoPagina($any($event.target).value)"
+        >
+          @for (opcao of opcoesPagina; track opcao) {
+            <option [value]="opcao">{{ opcao }}</option>
+          }
+        </select>
+        <span>registros</span>
+      </label>
+
+      <div class="moldes__busca">
+        <svg lucideSearch class="moldes__busca-icone" [size]="16" />
+        <input
+          type="search"
+          class="moldes__busca-input"
+          placeholder="Buscar por código, descrição ou situação"
+          aria-label="Pesquisar"
+          [value]="filtro"
+          (input)="aplicarFiltro($any($event.target).value)"
+        />
+      </div>
+    </div>
+
+    <div class="moldes__tabela-wrapper overflow-x-auto">
+      <table class="moldes__tabela w-full caption-bottom text-sm">
+        <thead class="[&_tr]:border-b [&_tr]:border-slate-200">
+          <tr>
+            <th scope="col" class="h-10 px-2 text-left align-middle font-medium text-slate-500">
+              <button type="button" class="moldes__th-btn" (click)="ordenarPor('id')">
+                ID
+                <svg [lucideIcon]="iconeOrdenacao('id')" [size]="12" />
+              </button>
+            </th>
+            <th scope="col" class="h-10 px-2 text-left align-middle font-medium text-slate-500">
+              <button type="button" class="moldes__th-btn" (click)="ordenarPor('codigo')">
+                CÓDIGO
+                <svg [lucideIcon]="iconeOrdenacao('codigo')" [size]="12" />
+              </button>
+            </th>
+            <th scope="col" class="h-10 px-2 text-left align-middle font-medium text-slate-500">
+              <button type="button" class="moldes__th-btn" (click)="ordenarPor('descricao')">
+                DESCRIÇÃO
+                <svg [lucideIcon]="iconeOrdenacao('descricao')" [size]="12" />
+              </button>
+            </th>
+            <th scope="col" class="h-10 px-2 text-right align-middle font-medium text-slate-500">
+              <button type="button" class="moldes__th-btn" (click)="ordenarPor('cavidadesPadrao')">
+                CAVIDADES
+                <svg [lucideIcon]="iconeOrdenacao('cavidadesPadrao')" [size]="12" />
+              </button>
+            </th>
+            <th scope="col" class="h-10 px-2 text-left align-middle font-medium text-slate-500">
+              <button type="button" class="moldes__th-btn" (click)="ordenarPor('situacao')">
+                SITUAÇÃO
+                <svg [lucideIcon]="iconeOrdenacao('situacao')" [size]="12" />
+              </button>
+            </th>
+            <th scope="col" class="h-10 px-2 text-left align-middle font-medium text-slate-500">
+              <button type="button" class="moldes__th-btn" (click)="ordenarPor('ativo')">
+                STATUS
+                <svg [lucideIcon]="iconeOrdenacao('ativo')" [size]="12" />
+              </button>
+            </th>
+            <th scope="col" class="h-10 px-2 text-right align-middle font-medium text-slate-500">
+              AÇÕES
+            </th>
+          </tr>
+        </thead>
+
+        <tbody class="[&_tr:last-child]:border-b-0">
+          @for (molde of paginaMoldes; track molde.id) {
+            <tr class="border-b border-slate-200 transition-colors hover:bg-slate-50">
+              <td class="p-2 align-middle text-right">{{ molde.id }}</td>
+              <td class="p-2 align-middle">{{ molde.codigo }}</td>
+              <td class="p-2 align-middle">{{ molde.descricao }}</td>
+              <td class="p-2 align-middle text-right">{{ molde.cavidadesPadrao }}</td>
+              <td class="p-2 align-middle">
+                <span
+                  class="font-medium"
+                  [class.text-blue-600]="molde.situacao === 'EM_USO'"
+                  [class.text-emerald-600]="molde.situacao === 'DISPONIVEL'"
+                  [class.text-amber-700]="molde.situacao === 'EM_MANUTENCAO'"
+                >
+                  {{ molde.situacao }}
+                </span>
+              </td>
+              <td class="p-2 align-middle">
+                <span class="font-medium" [class.text-emerald-600]="molde.ativo" [class.text-slate-500]="!molde.ativo">
+                  {{ molde.ativo ? 'Ativo' : 'Inativo' }}
+                </span>
+              </td>
+              <td class="moldes__acoes p-2 align-middle">
+                <button
+                  type="button"
+                  class="moldes__acao"
+                  title="Editar molde"
+                  aria-label="Editar molde"
+                  (click)="editarMolde(molde)"
+                >
+                  <svg lucidePencil [size]="16" />
+                </button>
+                <button
+                  type="button"
+                  class="moldes__acao moldes__acao--excluir"
+                  title="Excluir molde"
+                  aria-label="Excluir molde"
+                  (click)="excluirMolde(molde)"
+                >
+                  <svg lucideTrash2 [size]="16" />
+                </button>
+              </td>
+            </tr>
+          } @empty {
+            <tr class="border-b border-slate-200">
+              <td
+                class="p-2 align-middle text-center text-slate-500"
+                [attr.colspan]="colunasExibidas.length + 1"
+              >
+                Nenhum registro encontrado.
+              </td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+
+    <div class="moldes__rodape">
+      <span class="moldes__contagem">
+        Exibindo {{ inicioRegistro }} a {{ fimRegistro }} de {{ totalRegistros }} registros
+      </span>
+
+      <nav class="moldes__paginacao" aria-label="Paginação de moldes">
+        <button
+          type="button"
+          class="moldes__pagina-btn"
+          [disabled]="paginaAtual === 0"
+          (click)="primeiraPagina()"
+          aria-label="Primeira página"
+          title="Primeira página"
+        >
+          <svg lucideChevronsLeft [size]="16" />
+        </button>
+        <button
+          type="button"
+          class="moldes__pagina-btn"
+          [disabled]="paginaAtual === 0"
+          (click)="paginaAnterior()"
+          aria-label="Página anterior"
+          title="Página anterior"
+        >
+          <svg lucideChevronLeft [size]="16" />
+        </button>
+        <span class="moldes__pagina">Página {{ paginaAtual + 1 }} de {{ totalPaginas }}</span>
+        <button
+          type="button"
+          class="moldes__pagina-btn"
+          [disabled]="paginaAtual >= totalPaginas - 1"
+          (click)="proximaPagina()"
+          aria-label="Próxima página"
+          title="Próxima página"
+        >
+          <svg lucideChevronRight [size]="16" />
+        </button>
+        <button
+          type="button"
+          class="moldes__pagina-btn"
+          [disabled]="paginaAtual >= totalPaginas - 1"
+          (click)="ultimaPagina()"
+          aria-label="Última página"
+          title="Última página"
+        >
+          <svg lucideChevronsRight [size]="16" />
+        </button>
+      </nav>
+    </div>
+  </article>
+</div>

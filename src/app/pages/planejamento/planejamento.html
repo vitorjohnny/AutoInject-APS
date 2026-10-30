@@ -1,0 +1,175 @@
+<div class="planejamento">
+  <header class="planejamento__topbar">
+    <div class="planejamento__topbar-info">
+      <span class="planejamento__topbar-label">PLANEJAMENTO INDUSTRIAL</span>
+      <strong class="planejamento__topbar-titulo">Calendário de Produção</strong>
+    </div>
+
+    <div class="planejamento__topbar-usuario">
+      <span>Equipe MAKKO</span>
+      <button
+        type="button"
+        class="planejamento__topbar-tema"
+        title="Alternar tema"
+        aria-label="Alternar tema"
+      >
+        <svg lucideMoon [size]="16" />
+      </button>
+      <div class="planejamento__avatar" aria-hidden="true">MK</div>
+    </div>
+  </header>
+
+  <section class="planejamento__cabecalho">
+    <div>
+      <span class="planejamento__categoria">CALENDÁRIO</span>
+      <h1 class="planejamento__titulo">Planejamento de Produção</h1>
+      <p class="planejamento__subtitulo">Matriz de máquinas por dias da semana.</p>
+    </div>
+
+    <button type="button" class="planejamento__botao-novo" (click)="novoPlanejamento()">
+      <svg lucidePlus [size]="16" />
+      Novo planejamento
+    </button>
+  </section>
+
+  <section class="planejamento__indicadores">
+    @for (indicador of indicadores; track indicador.titulo) {
+      <article class="indicador">
+        <span class="indicador__icone">
+          <svg [lucideIcon]="indicador.icone" [size]="16" />
+        </span>
+        <div class="indicador__valor">{{ indicador.valor }}</div>
+        <div class="indicador__titulo">{{ indicador.titulo }}</div>
+        <div class="indicador__descricao">{{ indicador.descricao }}</div>
+      </article>
+    }
+  </section>
+
+  <article class="planejamento__card">
+    <div class="planejamento__card-header">
+      <div>
+        <h2 class="planejamento__card-titulo">Quadro da semana</h2>
+        <p class="planejamento__card-descricao">
+          {{ textoSemana }} · {{ totalOrdens }} ordens em {{ totalMaquinas }} máquinas
+        </p>
+      </div>
+
+      <div class="planejamento__navegacao">
+        <button
+          type="button"
+          class="planejamento__btn-nav planejamento__btn-nav--esquerda"
+          (click)="semanaAnterior()"
+          title="Semana anterior"
+        >
+          <svg lucideChevronLeft [size]="16" />
+        </button>
+
+        <button
+          type="button"
+          class="planejamento__btn-nav planejamento__btn-nav--atual"
+          (click)="semanaAtual()"
+          title="Semana atual"
+        >
+          <svg lucideRefreshCw [size]="14" />
+          Hoje
+        </button>
+
+        <button
+          type="button"
+          class="planejamento__btn-nav planejamento__btn-nav--direita"
+          (click)="semanaProxima()"
+          title="Próxima semana"
+        >
+          <svg lucideChevronRight [size]="16" />
+        </button>
+      </div>
+
+      <label class="planejamento__filtro">
+        <span>Status</span>
+        <select
+          class="planejamento__select"
+          [value]="statusFiltro"
+          (change)="alterarFiltro($any($event.target).value)"
+        >
+          <option value="todos">Todos</option>
+          <option value="planejado">Planejado</option>
+          <option value="producao">Em produção</option>
+          <option value="concluido">Concluído</option>
+        </select>
+      </label>
+    </div>
+
+    <hr class="planejamento__divisor" />
+
+    <div class="quadro">
+      <div class="quadro__grid">
+        <div class="quadro__canto">Máquina</div>
+        @for (dia of diasSemana; track dia.rotulo) {
+          <div class="quadro__dia" [class.quadro__dia--hoje]="ehHoje(dia.data, dia.mes, dia.ano)">
+            <span>{{ dia.rotulo }}</span>
+            <strong>{{ dia.data }}</strong>
+            <span class="quadro__dia-mes">{{ obterNomeMes(dia.mes) }}</span>
+          </div>
+        }
+
+        @for (linha of maquinas; track linha.codigo) {
+          <div class="quadro__linha-maquina">
+            <span class="quadro__maquina-codigo">{{ linha.codigo }}</span>
+            <span class="quadro__maquina-descricao">{{ linha.descricao }}</span>
+          </div>
+          @for (dia of diasSemana; track dia.rotulo; let i = $index) {
+            <div class="quadro__celula">
+              @for (tarefa of tarefasDoDia(linha, i); track tarefa.id) {
+                <button
+                  type="button"
+                  class="tarefa tarefa--{{ tarefa.status }} {{ tarefa.riscoAtraso ? 'tarefa--risco' : '' }}"
+                  [attr.title]="tarefa.op + ' · ' + tarefa.cliente + ' · ' + tarefa.horas"
+                  (click)="selecionarTarefa(tarefa)"
+                >
+                  <span class="tarefa__op">{{ tarefa.op }}</span>
+                  <span class="tarefa__horas">{{ tarefa.horas }}</span>
+                </button>
+              }
+            </div>
+          }
+        }
+      </div>
+
+      <div class="quadro__legenda">
+        @for (item of legenda; track item.chave) {
+          <span class="legenda__item">
+            <span class="legenda__amostra legenda__amostra--{{ item.chave }}"></span>
+            {{ item.label }}
+          </span>
+        }
+        <span class="legenda__item legenda__item--risco">
+          <span class="legenda__amostra legenda__amostra--risco"></span>
+          Risco de atraso
+        </span>
+      </div>
+
+      @if (maquinas.length === 0 && !carregando) {
+        <div class="quadro__vazio">
+          <p>Nenhum item de planejamento cadastrado para este período.</p>
+          <button type="button" class="planejamento__botao-novo" (click)="novoPlanejamento()">
+            <svg lucidePlus [size]="14" />
+            Cadastrar primeiro item
+          </button>
+        </div>
+      }
+    </div>
+  </article>
+
+  @if (carregando) {
+    <div class="planejamento__carregando">
+      <svg lucideRefreshCw [size]="24" class="planejamento__carregando-icone" />
+      <span>Carregando...</span>
+    </div>
+  }
+
+  @if (erro && !carregando) {
+    <div class="planejamento__erro">
+      <span>{{ erro }}</span>
+    </div>
+  }
+</div>

@@ -1,0 +1,102 @@
+<div class="configuracoes">
+  <header class="configuracoes__topbar">
+    <div class="configuracoes__topbar-info">
+      <span class="configuracoes__topbar-label">PLANEJAMENTO INDUSTRIAL</span>
+      <strong class="configuracoes__topbar-titulo">Ambiente de demonstração</strong>
+    </div>
+
+    <div class="configuracoes__topbar-usuario">
+      <span>Equipe MAKKO</span>
+      <button
+        type="button"
+        class="configuracoes__topbar-tema"
+        title="Alternar tema"
+        aria-label="Alternar tema"
+      >
+        <svg lucideSun [size]="16" />
+      </button>
+      <div class="configuracoes__avatar" aria-hidden="true">MK</div>
+    </div>
+  </header>
+
+  <section class="configuracoes__cabecalho">
+    <div>
+      <span class="configuracoes__categoria">SISTEMA</span>
+      <h1 class="configuracoes__titulo">Configurações</h1>
+      <p class="configuracoes__subtitulo">
+        Ajuste os dados da empresa e as preferências de notificação.
+      </p>
+    </div>
+
+    <button type="button" class="configuracoes__botao-novo" (click)="salvar()">
+      <svg lucideSave [size]="16" />
+      Salvar alterações
+    </button>
+  </section>
+
+  <div class="configuracoes__grid">
+    <article class="configuracoes__card">
+      <div class="configuracoes__card-header">
+        <div>
+          <h2 class="configuracoes__card-titulo">Perfil da empresa</h2>
+          <p class="configuracoes__card-descricao">Dados usados nos relatórios do sistema</p>
+        </div>
+        <span class="configuracoes__badge">Sem persistência</span>
+      </div>
+
+      <hr class="configuracoes__divisor" />
+
+      <div class="configuracoes__campos">
+        <label class="configuracoes__campo">
+          <span class="configuracoes__campo-label">Nome</span>
+          <input
+            type="text"
+            class="configuracoes__input"
+            aria-label="Nome da empresa"
+            [(ngModel)]="empresa.nome"
+          />
+        </label>
+        <label class="configuracoes__campo">
+          <span class="configuracoes__campo-label">CNPJ</span>
+          <input
+            type="text"
+            class="configuracoes__input"
+            aria-label="CNPJ da empresa"
+            [(ngModel)]="empresa.cnpj"
+          />
+        </label>
+      </div>
+    </article>
+
+    <article class="configuracoes__card">
+      <div class="configuracoes__card-header">
+        <div>
+          <h2 class="configuracoes__card-titulo">Notificações</h2>
+          <p class="configuracoes__card-descricao">Escolha como receber os alertas da operação</p>
+        </div>
+      </div>
+
+      <hr class="configuracoes__divisor" />
+
+      @for (opcao of opcoesNotificacao; track opcao.chave) {
+        <div class="configuracoes__linha">
+          <div class="configuracoes__linha-texto">
+            <span class="configuracoes__linha-titulo">{{ opcao.label }}</span>
+            <span class="configuracoes__linha-descricao">{{ opcao.descricao }}</span>
+          </div>
+          <button
+            type="button"
+            class="configuracoes__toggle"
+            [class.configuracoes__toggle--ativo]="notificacoes()[opcao.chave]"
+            role="switch"
+            [attr.aria-checked]="notificacoes()[opcao.chave]"
+            [attr.aria-label]="opcao.label"
+            (click)="toggleNotificacao(opcao.chave)"
+          >
+            <span class="configuracoes__toggle-knob"></span>
+          </button>
+        </div>
+      }
+    </article>
+  </div>
+</div>

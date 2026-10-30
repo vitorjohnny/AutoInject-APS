@@ -1,0 +1,138 @@
+<section class="page">
+  <header class="topbar">
+    <div class="topbar__info">
+      <span class="topbar__label">PLANEJAMENTO INDUSTRIAL</span>
+      <strong class="topbar__titulo">Ambiente de demonstração</strong>
+    </div>
+
+    <div class="topbar__usuario">
+      <span>Equipe MAKKO</span>
+      <div class="topbar__avatar" aria-hidden="true">MK</div>
+    </div>
+  </header>
+
+  <header class="page__header">
+    <p class="eyebrow">Produção</p>
+    <h1>Inserir máquina</h1>
+    <p class="subtitle">Preencha os campos para cadastrar uma nova máquina.</p>
+  </header>
+
+  <form class="card" [formGroup]="form" (ngSubmit)="onSubmit()" novalidate>
+    <div class="card__header">
+      <div>
+        <h2>Dados do registro</h2>
+        <p>Campos marcados com * são obrigatórios</p>
+      </div>
+      <span class="badge">ID: gerado automaticamente</span>
+    </div>
+
+    <div class="card__body">
+      @if (erro()) {
+        <p class="error" role="alert">{{ erro() }}</p>
+      }
+
+      @if (confirmado() && !salvando()) {
+        <p class="success" role="status">Máquina cadastrada com sucesso! Redirecionando...</p>
+      }
+
+      <div class="grid">
+        <div class="field">
+          <label for="codigo">Código <span class="req" aria-hidden="true">*</span></label>
+          <input type="text" autocomplete="off" id="codigo" formControlName="codigo" class="control"
+            [class.is-invalid]="isInvalid('codigo')"
+            [attr.aria-invalid]="isInvalid('codigo')"
+            [attr.aria-describedby]="isInvalid('codigo') ? 'codigo-error' : null" />
+          @if (isInvalid('codigo')) {
+            <small class="error" id="codigo-error" role="alert">{{ errorMessage('codigo') }}</small>
+          }
+        </div>
+
+        <div class="field">
+          <label for="nome">Nome <span class="req" aria-hidden="true">*</span></label>
+          <input type="text" autocomplete="off" id="nome" formControlName="nome" class="control"
+            [class.is-invalid]="isInvalid('nome')"
+            [attr.aria-invalid]="isInvalid('nome')"
+            [attr.aria-describedby]="isInvalid('nome') ? 'nome-error' : null" />
+          @if (isInvalid('nome')) {
+            <small class="error" id="nome-error" role="alert">{{ errorMessage('nome') }}</small>
+          }
+        </div>
+
+        <div class="field">
+          <label for="setor">Setor <span class="req" aria-hidden="true">*</span></label>
+          <input type="text" autocomplete="off" id="setor" formControlName="setor" class="control"
+            [class.is-invalid]="isInvalid('setor')"
+            [attr.aria-invalid]="isInvalid('setor')"
+            [attr.aria-describedby]="isInvalid('setor') ? 'setor-error' : null" />
+          @if (isInvalid('setor')) {
+            <small class="error" id="setor-error" role="alert">{{ errorMessage('setor') }}</small>
+          }
+        </div>
+
+        <div class="field">
+          <label for="tonelagem">Tonelagem <span class="req" aria-hidden="true">*</span></label>
+          <input type="number" inputmode="decimal" min="0" id="tonelagem" formControlName="tonelagem" class="control"
+            [class.is-invalid]="isInvalid('tonelagem')"
+            [attr.aria-invalid]="isInvalid('tonelagem')"
+            [attr.aria-describedby]="isInvalid('tonelagem') ? 'tonelagem-error' : null" />
+          @if (isInvalid('tonelagem')) {
+            <small class="error" id="tonelagem-error" role="alert">{{ errorMessage('tonelagem') }}</small>
+          }
+        </div>
+
+        <div class="field">
+          <label for="capacidade">Capacidade <span class="req" aria-hidden="true">*</span></label>
+          <input type="number" inputmode="decimal" min="0" id="capacidade" formControlName="capacidade" class="control"
+            [class.is-invalid]="isInvalid('capacidade')"
+            [attr.aria-invalid]="isInvalid('capacidade')"
+            [attr.aria-describedby]="isInvalid('capacidade') ? 'capacidade-error' : null" />
+          @if (isInvalid('capacidade')) {
+            <small class="error" id="capacidade-error" role="alert">{{ errorMessage('capacidade') }}</small>
+          }
+        </div>
+
+        <div class="field">
+          <label for="situacao">Situação <span class="req" aria-hidden="true">*</span></label>
+          <select id="situacao" formControlName="situacao" class="control"
+            [class.is-invalid]="isInvalid('situacao')"
+            [attr.aria-invalid]="isInvalid('situacao')"
+            [attr.aria-describedby]="isInvalid('situacao') ? 'situacao-error' : null">
+            <option value="" disabled>Selecione...</option>
+            @for (opt of situacaoOptions; track opt.value) {
+              <option [value]="opt.value">{{ opt.label }}</option>
+            }
+          </select>
+          @if (isInvalid('situacao')) {
+            <small class="error" id="situacao-error" role="alert">{{ errorMessage('situacao') }}</small>
+          }
+        </div>
+
+        <div class="field field--full">
+          <label class="toggle" for="maquinaFixa">
+            <input id="maquinaFixa" type="checkbox" role="switch" class="toggle__input" formControlName="maquinaFixa" />
+            <span>Máquina fixa</span>
+          </label>
+        </div>
+
+        <div class="field field--full">
+          <label class="toggle" for="ativa">
+            <input id="ativa" type="checkbox" role="switch" class="toggle__input" formControlName="ativa" />
+            <span>Ativa</span>
+          </label>
+        </div>
+      </div>
+    </div>
+
+    <div class="card__footer">
+      <button type="button" class="btn btn--outline" (click)="onCancel()" [disabled]="salvando()">Cancelar</button>
+      <button type="submit" class="btn btn--primary" [disabled]="salvando()">
+        @if (salvando()) {
+          <span class="spinner" aria-hidden="true"></span>
+          Salvando...
+        } @else {
+          <span aria-hidden="true">✓</span> Confirmar inclusão
+        }
+      </button>
+    </div>
+  </form>
+</section>

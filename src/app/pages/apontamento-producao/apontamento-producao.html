@@ -1,0 +1,221 @@
+<div class="apontamento">
+  <header class="apontamento__topbar">
+    <div class="apontamento__topbar-info">
+      <span class="apontamento__topbar-label">PLANEJAMENTO INDUSTRIAL</span>
+      <strong class="apontamento__topbar-titulo">Ambiente de demonstração</strong>
+    </div>
+
+    <div class="apontamento__topbar-usuario">
+      <span>Equipe MAKKO</span>
+      <button
+        type="button"
+        class="apontamento__topbar-tema"
+        title="Alternar tema"
+        aria-label="Alternar tema"
+      >
+        <svg lucideSun [size]="16" />
+      </button>
+      <div class="apontamento__avatar" aria-hidden="true">MK</div>
+    </div>
+  </header>
+
+  <section class="apontamento__cabecalho">
+    <div>
+      <span class="apontamento__categoria">PRODUÇÃO</span>
+      <h1 class="apontamento__titulo">Apontamentos de produção</h1>
+      <p class="apontamento__subtitulo">Consulte e organize os apontamentos de produção.</p>
+    </div>
+
+    <button type="button" class="apontamento__botao-novo" (click)="novoRegistro()">
+      <svg lucidePlus [size]="16" />
+      Novo registro
+    </button>
+  </section>
+
+  <article class="apontamento__card">
+    <div class="apontamento__card-header">
+      <div>
+        <h2 class="apontamento__card-titulo">Registros cadastrados</h2>
+        <p class="apontamento__card-descricao">Dados ilustrativos para apresentação da interface</p>
+      </div>
+      <span class="apontamento__badge">Sem persistência</span>
+    </div>
+
+    <hr class="apontamento__divisor" />
+
+    <div class="apontamento__controles">
+      <label class="apontamento__exibir">
+        <span>Exibir</span>
+        <select
+          class="apontamento__select-qtd"
+          [value]="tamanhoPagina"
+          (change)="mudarTamanhoPagina($any($event.target).value)"
+        >
+          @for (opcao of opcoesPagina; track opcao) {
+            <option [value]="opcao">{{ opcao }}</option>
+          }
+        </select>
+        <span>registros</span>
+      </label>
+
+      <div class="apontamento__busca">
+        <svg lucideSearch class="apontamento__busca-icone" [size]="16" />
+        <input
+          type="search"
+          class="apontamento__busca-input"
+          placeholder="Buscar por ordem, operador, máquina ou turno"
+          aria-label="Pesquisar"
+          [value]="filtro"
+          (input)="aplicarFiltro($any($event.target).value)"
+        />
+      </div>
+    </div>
+
+    <div class="apontamento__tabela-wrapper overflow-x-auto">
+      <table class="apontamento__tabela w-full caption-bottom text-sm">
+        <thead class="[&_tr]:border-b [&_tr]:border-slate-200">
+          <tr>
+            <th scope="col" class="h-10 px-2 text-left align-middle font-medium text-slate-500">
+              <button type="button" class="apontamento__th-btn" (click)="ordenarPor('id')">
+                ID
+                <svg [lucideIcon]="iconeOrdenacao('id')" [size]="12" />
+              </button>
+            </th>
+            <th scope="col" class="h-10 px-2 text-left align-middle font-medium text-slate-500">
+              <button type="button" class="apontamento__th-btn" (click)="ordenarPor('ordem')">
+                ORDEM
+                <svg [lucideIcon]="iconeOrdenacao('ordem')" [size]="12" />
+              </button>
+            </th>
+            <th scope="col" class="h-10 px-2 text-left align-middle font-medium text-slate-500">
+              <button type="button" class="apontamento__th-btn" (click)="ordenarPor('operador')">
+                OPERADOR
+                <svg [lucideIcon]="iconeOrdenacao('operador')" [size]="12" />
+              </button>
+            </th>
+            <th scope="col" class="h-10 px-2 text-left align-middle font-medium text-slate-500">
+              <button type="button" class="apontamento__th-btn" (click)="ordenarPor('maquina')">
+                MÁQUINA
+                <svg [lucideIcon]="iconeOrdenacao('maquina')" [size]="12" />
+              </button>
+            </th>
+            <th scope="col" class="h-10 px-2 text-right align-middle font-medium text-slate-500">
+              <button type="button" class="apontamento__th-btn" (click)="ordenarPor('quantidade')">
+                QUANTIDADE
+                <svg [lucideIcon]="iconeOrdenacao('quantidade')" [size]="12" />
+              </button>
+            </th>
+            <th scope="col" class="h-10 px-2 text-left align-middle font-medium text-slate-500">
+              <button type="button" class="apontamento__th-btn" (click)="ordenarPor('turno')">
+                TURNO
+                <svg [lucideIcon]="iconeOrdenacao('turno')" [size]="12" />
+              </button>
+            </th>
+            <th scope="col" class="h-10 px-2 text-left align-middle font-medium text-slate-500">
+              <button type="button" class="apontamento__th-btn" (click)="ordenarPor('dataHora')">
+                DATA/HORA
+                <svg [lucideIcon]="iconeOrdenacao('dataHora')" [size]="12" />
+              </button>
+            </th>
+            <th scope="col" class="h-10 px-2 text-right align-middle font-medium text-slate-500">
+              AÇÕES
+            </th>
+          </tr>
+        </thead>
+
+        <tbody class="[&_tr:last-child]:border-b-0">
+          @for (apontamento of paginaApontamentos; track apontamento.id) {
+            <tr class="border-b border-slate-200 transition-colors hover:bg-slate-50">
+              <td class="p-2 align-middle">{{ apontamento.id }}</td>
+              <td class="p-2 align-middle">{{ apontamento.ordem }}</td>
+              <td class="p-2 align-middle">{{ apontamento.operador }}</td>
+              <td class="p-2 align-middle">{{ apontamento.maquina }}</td>
+              <td class="p-2 align-middle text-right">{{ apontamento.quantidade }}</td>
+              <td class="p-2 align-middle">{{ apontamento.turno }}</td>
+              <td class="p-2 align-middle">{{ apontamento.dataHora }}</td>
+              <td class="apontamento__acoes p-2 align-middle">
+                <button
+                  type="button"
+                  class="apontamento__acao"
+                  title="Editar apontamento"
+                  aria-label="Editar apontamento"
+                  (click)="editarApontamento(apontamento)"
+                >
+                  <svg lucidePencil [size]="16" />
+                </button>
+                <button
+                  type="button"
+                  class="apontamento__acao apontamento__acao--excluir"
+                  title="Excluir apontamento"
+                  aria-label="Excluir apontamento"
+                  (click)="excluirApontamento(apontamento)"
+                >
+                  <svg lucideTrash2 [size]="16" />
+                </button>
+              </td>
+            </tr>
+          } @empty {
+            <tr class="border-b border-slate-200">
+              <td
+                class="p-2 align-middle text-center text-slate-500"
+                [attr.colspan]="colunasExibidas.length + 1"
+              >
+                Nenhum registro encontrado.
+              </td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+
+    <div class="apontamento__rodape">
+      <span class="apontamento__contagem">
+        Exibindo {{ inicioRegistro }} a {{ fimRegistro }} de {{ totalRegistros }} registros
+      </span>
+
+      <nav class="apontamento__paginacao" aria-label="Paginação de apontamentos">
+        <button
+          type="button"
+          class="apontamento__pagina-btn"
+          [disabled]="paginaAtual === 0"
+          (click)="primeiraPagina()"
+          aria-label="Primeira página"
+          title="Primeira página"
+        >
+          <svg lucideChevronsLeft [size]="16" />
+        </button>
+        <button
+          type="button"
+          class="apontamento__pagina-btn"
+          [disabled]="paginaAtual === 0"
+          (click)="paginaAnterior()"
+          aria-label="Página anterior"
+          title="Página anterior"
+        >
+          <svg lucideChevronLeft [size]="16" />
+        </button>
+        <span class="apontamento__pagina">Página {{ paginaAtual + 1 }} de {{ totalPaginas }}</span>
+        <button
+          type="button"
+          class="apontamento__pagina-btn"
+          [disabled]="paginaAtual >= totalPaginas - 1"
+          (click)="proximaPagina()"
+          aria-label="Próxima página"
+          title="Próxima página"
+        >
+          <svg lucideChevronRight [size]="16" />
+        </button>
+        <button
+          type="button"
+          class="apontamento__pagina-btn"
+          [disabled]="paginaAtual >= totalPaginas - 1"
+          (click)="ultimaPagina()"
+          aria-label="Última página"
+          title="Última página"
+        >
+          <svg lucideChevronsRight [size]="16" />
+        </button>
+      </nav>
+    </div>
+  </article>
+</div>

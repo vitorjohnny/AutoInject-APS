@@ -1,0 +1,181 @@
+<section class="page">
+  <header class="topbar">
+    <div class="topbar__info">
+      <span class="topbar__label">PLANEJAMENTO INDUSTRIAL</span>
+      <strong class="topbar__titulo">Ambiente de demonstração</strong>
+    </div>
+
+    <div class="topbar__usuario">
+      <span>Equipe MAKKO</span>
+      <div class="topbar__avatar" aria-hidden="true">MK</div>
+    </div>
+  </header>
+
+  <header class="page__header">
+    <p class="eyebrow">Produção</p>
+    <h1>Inserir ordem de produção</h1>
+    <p class="subtitle">Preencha os campos para cadastrar uma nova ordem de produção.</p>
+  </header>
+
+  <form class="card" [formGroup]="form" (ngSubmit)="onSubmit()" novalidate>
+    <div class="card__header">
+      <div>
+        <h2>Dados do registro</h2>
+        <p>Campos marcados com * são obrigatórios</p>
+      </div>
+      <span class="badge">ID: gerado automaticamente</span>
+    </div>
+
+    <div class="card__body">
+      @if (erro()) {
+        <p class="error" role="alert">{{ erro() }}</p>
+      }
+
+      @if (confirmado() && !salvando()) {
+        <p class="success" role="status">Ordem cadastrada com sucesso! Redirecionando...</p>
+      }
+
+      <div class="grid">
+        <div class="field">
+          <label for="numero">Número <span class="req" aria-hidden="true">*</span></label>
+          <input type="text" autocomplete="off" id="numero" formControlName="numero" class="control"
+            [class.is-invalid]="isInvalid('numero')"
+            [attr.aria-invalid]="isInvalid('numero')"
+            [attr.aria-describedby]="isInvalid('numero') ? 'numero-error' : null" />
+          @if (isInvalid('numero')) {
+            <small class="error" id="numero-error" role="alert">{{ errorMessage('numero') }}</small>
+          }
+        </div>
+
+        <div class="field">
+          <label for="clienteId">Cliente <span class="req" aria-hidden="true">*</span></label>
+          <select id="clienteId" formControlName="clienteId" class="control"
+            [class.is-invalid]="isInvalid('clienteId')"
+            [attr.aria-invalid]="isInvalid('clienteId')"
+            [attr.aria-describedby]="isInvalid('clienteId') ? 'clienteId-error' : null"
+            [disabled]="carregandoClientes">
+            <option value="" disabled>Selecione...</option>
+            @for (opt of clientes; track opt.value) {
+              <option [value]="opt.value">{{ opt.label }}</option>
+            }
+          </select>
+          @if (carregandoClientes) {
+            <small class="text-muted">Carregando clientes...</small>
+          } @else if (isInvalid('clienteId')) {
+            <small class="error" id="clienteId-error" role="alert">{{ errorMessage('clienteId') }}</small>
+          }
+        </div>
+
+        <div class="field">
+          <label for="produtoId">Produto <span class="req" aria-hidden="true">*</span></label>
+          <select id="produtoId" formControlName="produtoId" class="control"
+            [class.is-invalid]="isInvalid('produtoId')"
+            [attr.aria-invalid]="isInvalid('produtoId')"
+            [attr.aria-describedby]="isInvalid('produtoId') ? 'produtoId-error' : null"
+            [disabled]="carregandoProdutos">
+            <option value="" disabled>Selecione...</option>
+            @for (opt of produtos; track opt.value) {
+              <option [value]="opt.value">{{ opt.label }}</option>
+            }
+          </select>
+          @if (carregandoProdutos) {
+            <small class="text-muted">Carregando produtos...</small>
+          } @else if (isInvalid('produtoId')) {
+            <small class="error" id="produtoId-error" role="alert">{{ errorMessage('produtoId') }}</small>
+          }
+        </div>
+
+        <div class="field">
+          <label for="quantidadePlanejada">Quantidade planejada <span class="req" aria-hidden="true">*</span></label>
+          <input type="number" inputmode="decimal" min="1" id="quantidadePlanejada" formControlName="quantidadePlanejada" class="control"
+            [class.is-invalid]="isInvalid('quantidadePlanejada')"
+            [attr.aria-invalid]="isInvalid('quantidadePlanejada')"
+            [attr.aria-describedby]="isInvalid('quantidadePlanejada') ? 'quantidadePlanejada-error' : null" />
+          @if (isInvalid('quantidadePlanejada')) {
+            <small class="error" id="quantidadePlanejada-error" role="alert">{{ errorMessage('quantidadePlanejada') }}</small>
+          }
+        </div>
+
+        <div class="field">
+          <label for="quantidadeProduzida">Quantidade produzida</label>
+          <input type="number" inputmode="decimal" min="0" id="quantidadeProduzida" formControlName="quantidadeProduzida" class="control"
+            [class.is-invalid]="isInvalid('quantidadeProduzida')"
+            [attr.aria-invalid]="isInvalid('quantidadeProduzida')"
+            [attr.aria-describedby]="isInvalid('quantidadeProduzida') ? 'quantidadeProduzida-error' : null" />
+          @if (isInvalid('quantidadeProduzida')) {
+            <small class="error" id="quantidadeProduzida-error" role="alert">{{ errorMessage('quantidadeProduzida') }}</small>
+          }
+        </div>
+
+        <div class="field">
+          <label for="dataEntrega">Data de entrega <span class="req" aria-hidden="true">*</span></label>
+          <input type="datetime-local" id="dataEntrega" formControlName="dataEntrega" class="control"
+            [class.is-invalid]="isInvalid('dataEntrega')"
+            [attr.aria-invalid]="isInvalid('dataEntrega')"
+            [attr.aria-describedby]="isInvalid('dataEntrega') ? 'dataEntrega-error' : null" />
+          @if (isInvalid('dataEntrega')) {
+            <small class="error" id="dataEntrega-error" role="alert">{{ errorMessage('dataEntrega') }}</small>
+          }
+        </div>
+
+        <div class="field">
+          <label for="prioridade">Prioridade <span class="req" aria-hidden="true">*</span></label>
+          <input type="number" min="1" id="prioridade" formControlName="prioridade" class="control"
+            [class.is-invalid]="isInvalid('prioridade')"
+            [attr.aria-invalid]="isInvalid('prioridade')"
+            [attr.aria-describedby]="isInvalid('prioridade') ? 'prioridade-error' : null" />
+          @if (isInvalid('prioridade')) {
+            <small class="error" id="prioridade-error" role="alert">{{ errorMessage('prioridade') }}</small>
+          }
+        </div>
+
+        <div class="field">
+          <label for="status">Status <span class="req" aria-hidden="true">*</span></label>
+          <select id="status" formControlName="status" class="control"
+            [class.is-invalid]="isInvalid('status')"
+            [attr.aria-invalid]="isInvalid('status')"
+            [attr.aria-describedby]="isInvalid('status') ? 'status-error' : null">
+            <option value="" disabled>Selecione...</option>
+            <option value="planejada">Planejada</option>
+            <option value="em-producao">Em produção</option>
+            <option value="pausada">Pausada</option>
+            <option value="concluida">Concluída</option>
+            <option value="cancelada">Cancelada</option>
+          </select>
+          @if (isInvalid('status')) {
+            <small class="error" id="status-error" role="alert">{{ errorMessage('status') }}</small>
+          }
+        </div>
+
+        <div class="field">
+          <label for="arquivoOrigem">Arquivo de origem</label>
+          <input type="text" id="arquivoOrigem" formControlName="arquivoOrigem" class="control" />
+        </div>
+
+        <div class="field">
+          <label for="dataImportacao">Data de importação</label>
+          <input type="datetime-local" id="dataImportacao" formControlName="dataImportacao" class="control" />
+        </div>
+
+        <div class="field field--full">
+          <label class="toggle" for="ativo">
+            <input id="ativo" type="checkbox" role="switch" class="toggle__input" formControlName="ativo" />
+            <span>Ativo</span>
+          </label>
+        </div>
+      </div>
+    </div>
+
+    <div class="card__footer">
+      <button type="button" class="btn btn--outline" (click)="onCancel()" [disabled]="salvando()">Cancelar</button>
+      <button type="submit" class="btn btn--primary" [disabled]="salvando()">
+        @if (salvando()) {
+          <span class="spinner" aria-hidden="true"></span>
+          Salvando...
+        } @else {
+          <span aria-hidden="true">✓</span> Confirmar inclusão
+        }
+      </button>
+    </div>
+  </form>
+</section>

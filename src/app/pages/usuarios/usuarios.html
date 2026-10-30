@@ -1,1 +1,161 @@
-<p>usuarios works!</p>
+<div class="usuarios">
+  <header class="usuarios__topbar">
+    <div class="usuarios__topbar-info">
+      <span class="usuarios__topbar-label">PLANEJAMENTO INDUSTRIAL</span>
+      <strong class="usuarios__topbar-titulo">Ambiente de demonstração</strong>
+    </div>
+
+    <div class="usuarios__topbar-usuario">
+      <span>Equipe MAKKO</span>
+      <button type="button" class="usuarios__topbar-tema" title="Alternar tema" aria-label="Alternar tema">
+        <svg lucideSun [size]="16" />
+      </button>
+      <div class="usuarios__avatar" aria-hidden="true">MK</div>
+    </div>
+  </header>
+
+  <section class="usuarios__cabecalho">
+    <div>
+      <span class="usuarios__categoria">ADMINISTRAÇÃO</span>
+      <h1 class="usuarios__titulo">Usuários</h1>
+      <p class="usuarios__subtitulo">Consulte e organize os registros de usuários.</p>
+    </div>
+
+    <button type="button" class="usuarios__botao-novo" (click)="novoRegistro()">
+      <svg lucidePlus [size]="16" />
+      Novo registro
+    </button>
+  </section>
+
+  <article class="usuarios__card">
+    <div class="usuarios__card-header">
+      <div>
+        <h2 class="usuarios__card-titulo">Registros cadastrados</h2>
+        <p class="usuarios__card-descricao">Dados carregados do banco de dados via API</p>
+      </div>
+      <span class="usuarios__badge">Com persistência</span>
+    </div>
+
+    <hr class="usuarios__divisor" />
+
+    <div class="usuarios__controles">
+      <label class="usuarios__exibir">
+        <span>Exibir</span>
+        <select class="usuarios__select-qtd" [value]="tamanhoPagina"
+          (change)="mudarTamanhoPagina($any($event.target).value)">
+          @for (opcao of opcoesPagina; track opcao) {
+          <option [value]="opcao">{{ opcao }}</option>
+          }
+        </select>
+        <span>registros</span>
+      </label>
+
+      <div class="usuarios__busca">
+        <svg lucideSearch class="usuarios__busca-icone" [size]="16" />
+        <input type="search" class="usuarios__busca-input" placeholder="Buscar por nome, e-mail ou perfil"
+          aria-label="Pesquisar" [value]="filtro" (input)="aplicarFiltro($any($event.target).value)" />
+      </div>
+    </div>
+
+    <div class="usuarios__tabela-wrapper overflow-x-auto">
+      <table class="usuarios__tabela w-full caption-bottom text-sm">
+        <thead class="[&_tr]:border-b [&_tr]:border-slate-200">
+          <tr>
+            <th scope="col" class="h-10 px-2 text-left align-middle font-medium text-slate-500">
+              <button type="button" class="usuarios__th-btn" (click)="ordenarPor('id')">
+                ID
+                <svg [lucideIcon]="iconeOrdenacao('id')" [size]="12" />
+              </button>
+            </th>
+            <th scope="col" class="h-10 px-2 text-left align-middle font-medium text-slate-500">
+              <button type="button" class="usuarios__th-btn" (click)="ordenarPor('nome')">
+                NOME
+                <svg [lucideIcon]="iconeOrdenacao('nome')" [size]="12" />
+              </button>
+            </th>
+            <th scope="col" class="h-10 px-2 text-left align-middle font-medium text-slate-500">
+              <button type="button" class="usuarios__th-btn" (click)="ordenarPor('email')">
+                E-MAIL
+                <svg [lucideIcon]="iconeOrdenacao('email')" [size]="12" />
+              </button>
+            </th>
+            <th scope="col" class="h-10 px-2 text-left align-middle font-medium text-slate-500">
+              <button type="button" class="usuarios__th-btn" (click)="ordenarPor('perfil')">
+                PERFIL
+                <svg [lucideIcon]="iconeOrdenacao('perfil')" [size]="12" />
+              </button>
+            </th>
+            <th scope="col" class="h-10 px-2 text-left align-middle font-medium text-slate-500">
+              <button type="button" class="usuarios__th-btn" (click)="ordenarPor('status')">
+                STATUS
+                <svg [lucideIcon]="iconeOrdenacao('status')" [size]="12" />
+              </button>
+            </th>
+            <th scope="col" class="h-10 px-2 text-right align-middle font-medium text-slate-500">
+              AÇÕES
+            </th>
+          </tr>
+        </thead>
+
+        <tbody class="[&_tr:last-child]:border-b-0">
+          @for (usuario of paginaUsuarios; track usuario.id) {
+          <tr class="border-b border-slate-200 transition-colors hover:bg-slate-50">
+            <td class="p-2 align-middle text-right">{{ usuario.id }}</td>
+            <td class="p-2 align-middle">{{ usuario.nome }}</td>
+            <td class="p-2 align-middle">{{ usuario.email }}</td>
+            <td class="p-2 align-middle">{{ usuario.perfil }}</td>
+            <td class="p-2 align-middle">
+              <span class="font-medium" [class.text-emerald-600]="usuario.status === 'Ativo'"
+                [class.text-slate-500]="usuario.status !== 'Ativo'">
+                {{ usuario.status }}
+              </span>
+            </td>
+            <td class="usuarios__acoes p-2 align-middle">
+              <button type="button" class="usuarios__acao" title="Editar usuário" aria-label="Editar usuário"
+                (click)="editarUsuario(usuario)">
+                <svg lucidePencil [size]="16" />
+              </button>
+              <button type="button" class="usuarios__acao usuarios__acao--excluir" title="Excluir usuário"
+                aria-label="Excluir usuário" (click)="excluirUsuario(usuario)">
+                <svg lucideTrash2 [size]="16" />
+              </button>
+            </td>
+          </tr>
+          } @empty {
+          <tr class="border-b border-slate-200">
+            <td class="p-2 align-middle text-center text-slate-500" [attr.colspan]="colunasExibidas.length + 1">
+              Nenhum registro encontrado.
+            </td>
+          </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+
+    <div class="usuarios__rodape">
+      <span class="usuarios__contagem">
+        Exibindo {{ inicioRegistro }} a {{ fimRegistro }} de {{ totalRegistros }} registros
+      </span>
+
+      <nav class="usuarios__paginacao" aria-label="Paginação de usuários">
+        <button type="button" class="usuarios__pagina-btn" [disabled]="paginaAtual === 0" (click)="primeiraPagina()"
+          aria-label="Primeira página" title="Primeira página">
+          <svg lucideChevronsLeft [size]="16" />
+        </button>
+        <button type="button" class="usuarios__pagina-btn" [disabled]="paginaAtual === 0" (click)="paginaAnterior()"
+          aria-label="Página anterior" title="Página anterior">
+          <svg lucideChevronLeft [size]="16" />
+        </button>
+        <span class="usuarios__pagina">Página {{ paginaAtual + 1 }} de {{ totalPaginas }}</span>
+        <button type="button" class="usuarios__pagina-btn" [disabled]="paginaAtual >= totalPaginas - 1"
+          (click)="proximaPagina()" aria-label="Próxima página" title="Próxima página">
+          <svg lucideChevronRight [size]="16" />
+        </button>
+        <button type="button" class="usuarios__pagina-btn" [disabled]="paginaAtual >= totalPaginas - 1"
+          (click)="ultimaPagina()" aria-label="Última página" title="Última página">
+          <svg lucideChevronsRight [size]="16" />
+        </button>
+      </nav>
+    </div>
+  </article>
+</div>

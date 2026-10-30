@@ -1,1 +1,253 @@
-<p>maquinas works!</p>
+<div class="maquinas">
+  <header class="maquinas__topbar">
+    <div class="maquinas__topbar-info">
+      <span class="maquinas__topbar-label">PLANEJAMENTO INDUSTRIAL</span>
+      <strong class="maquinas__topbar-titulo">Ambiente de demonstração</strong>
+    </div>
+
+    <div class="maquinas__topbar-usuario">
+      <span>Equipe MAKKO</span>
+      <button
+        type="button"
+        class="maquinas__topbar-tema"
+        title="Alternar tema"
+        aria-label="Alternar tema"
+      >
+        <svg lucideSun [size]="16" />
+      </button>
+      <div class="maquinas__avatar" aria-hidden="true">MK</div>
+    </div>
+  </header>
+
+  <section class="maquinas__cabecalho">
+    <div>
+      <span class="maquinas__categoria">PRODUÇÃO</span>
+      <h1 class="maquinas__titulo">Máquinas</h1>
+      <p class="maquinas__subtitulo">Consulte e organize os registros de máquinas.</p>
+    </div>
+
+    <button type="button" class="maquinas__botao-novo" (click)="novoRegistro()">
+      <svg lucidePlus [size]="16" />
+      Novo registro
+    </button>
+  </section>
+
+  <article class="maquinas__card">
+    <div class="maquinas__card-header">
+      <div>
+        <h2 class="maquinas__card-titulo">Registros cadastrados</h2>
+        <p class="maquinas__card-descricao">Dados carregados do banco de dados via API</p>
+      </div>
+      <span class="maquinas__badge">Com persistência</span>
+    </div>
+
+    <hr class="maquinas__divisor" />
+
+    <div class="maquinas__controles">
+      <label class="maquinas__exibir">
+        <span>Exibir</span>
+        <select
+          class="maquinas__select-qtd"
+          [value]="tamanhoPagina"
+          (change)="mudarTamanhoPagina($any($event.target).value)"
+        >
+          @for (opcao of opcoesPagina; track opcao) {
+            <option [value]="opcao">{{ opcao }}</option>
+          }
+        </select>
+        <span>registros</span>
+      </label>
+
+      <div class="maquinas__busca">
+        <svg lucideSearch class="maquinas__busca-icone" [size]="16" />
+        <input
+          type="search"
+          class="maquinas__busca-input"
+          placeholder="Buscar por código, nome, setor ou situação"
+          aria-label="Pesquisar"
+          [value]="filtro"
+          (input)="aplicarFiltro($any($event.target).value)"
+        />
+      </div>
+    </div>
+
+    <div class="maquinas__tabela-wrapper overflow-x-auto">
+      <table class="maquinas__tabela w-full caption-bottom text-sm">
+        <thead class="[&_tr]:border-b [&_tr]:border-slate-200">
+          <tr>
+            <th scope="col" class="h-10 px-2 text-left align-middle font-medium text-slate-500">
+              <button type="button" class="maquinas__th-btn" (click)="ordenarPor('id')">
+                ID
+                <svg [lucideIcon]="iconeOrdenacao('id')" [size]="12" />
+              </button>
+            </th>
+            <th scope="col" class="h-10 px-2 text-left align-middle font-medium text-slate-500">
+              <button type="button" class="maquinas__th-btn" (click)="ordenarPor('codigo')">
+                CÓDIGO
+                <svg [lucideIcon]="iconeOrdenacao('codigo')" [size]="12" />
+              </button>
+            </th>
+            <th scope="col" class="h-10 px-2 text-left align-middle font-medium text-slate-500">
+              <button type="button" class="maquinas__th-btn" (click)="ordenarPor('nome')">
+                NOME
+                <svg [lucideIcon]="iconeOrdenacao('nome')" [size]="12" />
+              </button>
+            </th>
+            <th scope="col" class="h-10 px-2 text-left align-middle font-medium text-slate-500">
+              <button type="button" class="maquinas__th-btn" (click)="ordenarPor('setor')">
+                SETOR
+                <svg [lucideIcon]="iconeOrdenacao('setor')" [size]="12" />
+              </button>
+            </th>
+            <th scope="col" class="h-10 px-2 text-right align-middle font-medium text-slate-500">
+              <button type="button" class="maquinas__th-btn" (click)="ordenarPor('tonelagem')">
+                TONELAGEM
+                <svg [lucideIcon]="iconeOrdenacao('tonelagem')" [size]="12" />
+              </button>
+            </th>
+            <th scope="col" class="h-10 px-2 text-right align-middle font-medium text-slate-500">
+              <button type="button" class="maquinas__th-btn" (click)="ordenarPor('capacidade')">
+                CAPACIDADE
+                <svg [lucideIcon]="iconeOrdenacao('capacidade')" [size]="12" />
+              </button>
+            </th>
+            <th scope="col" class="h-10 px-2 text-left align-middle font-medium text-slate-500">
+              <button type="button" class="maquinas__th-btn" (click)="ordenarPor('situacao')">
+                SITUAÇÃO
+                <svg [lucideIcon]="iconeOrdenacao('situacao')" [size]="12" />
+              </button>
+            </th>
+            <th scope="col" class="h-10 px-2 text-left align-middle font-medium text-slate-500">
+              <button type="button" class="maquinas__th-btn" (click)="ordenarPor('maquinaFixa')">
+                FIXA
+                <svg [lucideIcon]="iconeOrdenacao('maquinaFixa')" [size]="12" />
+              </button>
+            </th>
+            <th scope="col" class="h-10 px-2 text-left align-middle font-medium text-slate-500">
+              <button type="button" class="maquinas__th-btn" (click)="ordenarPor('ativo')">
+                STATUS
+                <svg [lucideIcon]="iconeOrdenacao('ativo')" [size]="12" />
+              </button>
+            </th>
+            <th scope="col" class="h-10 px-2 text-right align-middle font-medium text-slate-500">
+              AÇÕES
+            </th>
+          </tr>
+        </thead>
+
+        <tbody class="[&_tr:last-child]:border-b-0">
+          @for (maquina of paginaMaquinas; track maquina.id) {
+            <tr class="border-b border-slate-200 transition-colors hover:bg-slate-50">
+              <td class="p-2 align-middle text-right">{{ maquina.id }}</td>
+              <td class="p-2 align-middle">{{ maquina.codigo }}</td>
+              <td class="p-2 align-middle">{{ maquina.nome }}</td>
+              <td class="p-2 align-middle">{{ maquina.setor }}</td>
+              <td class="p-2 align-middle text-right">{{ maquina.tonelagem }} t</td>
+              <td class="p-2 align-middle text-right">{{ maquina.capacidade }}</td>
+              <td class="p-2 align-middle">
+                <span
+                  class="font-medium"
+                  [class.text-blue-600]="maquina.situacao === 'EM_PRODUCAO'"
+                  [class.text-emerald-600]="maquina.situacao === 'DISPONIVEL'"
+                  [class.text-amber-700]="maquina.situacao === 'EM_SETUP'"
+                  [class.text-red-600]="maquina.situacao === 'PARADA'"
+                >
+                  {{ maquina.situacao }}
+                </span>
+              </td>
+              <td class="p-2 align-middle">
+                <span class="font-medium" [class.text-emerald-600]="maquina.maquinaFixa" [class.text-slate-500]="!maquina.maquinaFixa">
+                  {{ maquina.maquinaFixa ? 'Sim' : 'Não' }}
+                </span>
+              </td>
+              <td class="p-2 align-middle">
+                <span class="font-medium" [class.text-emerald-600]="maquina.ativo" [class.text-slate-500]="!maquina.ativo">
+                  {{ maquina.ativo ? 'Ativa' : 'Inativa' }}
+                </span>
+              </td>
+              <td class="maquinas__acoes p-2 align-middle">
+                <button
+                  type="button"
+                  class="maquinas__acao"
+                  title="Editar máquina"
+                  aria-label="Editar máquina"
+                  (click)="editarMaquina(maquina)"
+                >
+                  <svg lucidePencil [size]="16" />
+                </button>
+                <button
+                  type="button"
+                  class="maquinas__acao maquinas__acao--excluir"
+                  title="Excluir máquina"
+                  aria-label="Excluir máquina"
+                  (click)="excluirMaquina(maquina)"
+                >
+                  <svg lucideTrash2 [size]="16" />
+                </button>
+              </td>
+            </tr>
+          } @empty {
+            <tr class="border-b border-slate-200">
+              <td
+                class="p-2 align-middle text-center text-slate-500"
+                [attr.colspan]="colunasExibidas.length + 1"
+              >
+                Nenhum registro encontrado.
+              </td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+
+    <div class="maquinas__rodape">
+      <span class="maquinas__contagem">
+        Exibindo {{ inicioRegistro }} a {{ fimRegistro }} de {{ totalRegistros }} registros
+      </span>
+
+      <nav class="maquinas__paginacao" aria-label="Paginação de máquinas">
+        <button
+          type="button"
+          class="maquinas__pagina-btn"
+          [disabled]="paginaAtual === 0"
+          (click)="primeiraPagina()"
+          aria-label="Primeira página"
+          title="Primeira página"
+        >
+          <svg lucideChevronsLeft [size]="16" />
+        </button>
+        <button
+          type="button"
+          class="maquinas__pagina-btn"
+          [disabled]="paginaAtual === 0"
+          (click)="paginaAnterior()"
+          aria-label="Página anterior"
+          title="Página anterior"
+        >
+          <svg lucideChevronLeft [size]="16" />
+        </button>
+        <span class="maquinas__pagina">Página {{ paginaAtual + 1 }} de {{ totalPaginas }}</span>
+        <button
+          type="button"
+          class="maquinas__pagina-btn"
+          [disabled]="paginaAtual >= totalPaginas - 1"
+          (click)="proximaPagina()"
+          aria-label="Próxima página"
+          title="Próxima página"
+        >
+          <svg lucideChevronRight [size]="16" />
+        </button>
+        <button
+          type="button"
+          class="maquinas__pagina-btn"
+          [disabled]="paginaAtual >= totalPaginas - 1"
+          (click)="ultimaPagina()"
+          aria-label="Última página"
+          title="Última página"
+        >
+          <svg lucideChevronsRight [size]="16" />
+        </button>
+      </nav>
+    </div>
+  </article>
+</div>

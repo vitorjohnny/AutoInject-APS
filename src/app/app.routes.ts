@@ -1,22 +1,47 @@
 import { Routes } from '@angular/router';
+import { ApontamentoProducao } from './pages/apontamento-producao/apontamento-producao';
 import { Clientes } from './pages/clientes/clientes';
+import { Configuracoes } from './pages/configuracoes/configuracoes';
 import { Dashboard } from './pages/dashboard/dashboard';
 import { Maquinas } from './pages/maquinas/maquinas';
 import { Moldes } from './pages/moldes/moldes';
 import { Ordens } from './pages/ordens/ordens';
-import { Parametros } from './pages/parametros/parametros';
+import { ParametrosProducao } from './pages/parametros-producao/parametros-producao';
+import { Planejamento } from './pages/planejamento/planejamento';
 import { Produtos } from './pages/produtos/produtos';
 import { Usuarios } from './pages/usuarios/usuarios';
+import { RegistroApontamentosProd } from './registro-apontamentos-prod/registro-apontamentos-prod';
+import { RegistroClientes } from './registro-clientes/registro-clientes';
+import { RegistroItensPlanej } from './registro-itens-planej/registro-itens-planej';
+import { RegistroMaquinas } from './registro-maquinas/registro-maquinas';
+import { RegistroMoldes } from './registro-moldes/registro-moldes';
+import { RegistroOrdensProd } from './registro-ordens-prod/registro-ordens-prod';
+import { RegistroParametrosProd } from './registro-parametros-prod/registro-parametros-prod';
+import { RegistroProdutos } from './registro-produtos/registro-produtos';
+import { RegistroUsuarios } from './registro-usuarios/registro-usuarios';
 
 export const routes: Routes = [
   { path: '', redirectTo: 'dashboard', pathMatch: 'full' },
   { path: 'dashboard', component: Dashboard },
+  { path: 'apontamento-producao', component: ApontamentoProducao },
   { path: 'clientes', component: Clientes },
+  { path: 'configuracoes', component: Configuracoes },
   { path: 'maquinas', component: Maquinas },
   { path: 'moldes', component: Moldes },
   { path: 'ordens', component: Ordens },
-  { path: 'parametros', component: Parametros },
+  { path: 'parametros-producao', component: ParametrosProducao },
+  { path: 'planejamento', component: Planejamento },
+  { path: 'registro-planejamento', component: RegistroItensPlanej },
   { path: 'produtos', component: Produtos },
   { path: 'usuarios', component: Usuarios },
+  { path: 'registro-apontamentos-prod', component: RegistroApontamentosProd },
+  { path: 'registro-clientes', component: RegistroClientes },
+  { path: 'registro-itens-planej', component: RegistroItensPlanej },
+  { path: 'registro-maquinas', component: RegistroMaquinas },
+  { path: 'registro-moldes', component: RegistroMoldes },
+  { path: 'registro-ordens-prod', component: RegistroOrdensProd },
+  { path: 'registro-parametros-prod', component: RegistroParametrosProd },
+  { path: 'registro-produtos', component: RegistroProdutos },
+  { path: 'registro-usuarios', component: RegistroUsuarios },
   { path: '**', redirectTo: 'dashboard' },
 ];

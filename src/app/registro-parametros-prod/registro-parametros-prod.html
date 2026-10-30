@@ -1,0 +1,128 @@
+<section class="page">
+  <header class="topbar">
+    <div class="topbar__info">
+      <span class="topbar__label">PLANEJAMENTO INDUSTRIAL</span>
+      <strong class="topbar__titulo">Ambiente de demonstração</strong>
+    </div>
+
+    <div class="topbar__usuario">
+      <span>Equipe MAKKO</span>
+      <div class="topbar__avatar" aria-hidden="true">MK</div>
+    </div>
+  </header>
+
+  <header class="page__header">
+    <p class="eyebrow">Produção</p>
+    <h1>Inserir parâmetro de produção</h1>
+    <p class="subtitle">Preencha os campos para cadastrar um novo parâmetro de produção.</p>
+  </header>
+
+  <form class="card" [formGroup]="form" (ngSubmit)="onSubmit()" novalidate>
+    <div class="card__header">
+      <div>
+        <h2>Dados do registro</h2>
+        <p>Campos marcados com * são obrigatórios</p>
+      </div>
+      <span class="badge">ID: gerado automaticamente</span>
+    </div>
+
+    <div class="card__body">
+      @if (erro()) {
+        <p class="error" role="alert">{{ erro() }}</p>
+      }
+
+      @if (confirmado() && !salvando()) {
+        <p class="success" role="status">Parâmetro cadastrado com sucesso! Redirecionando...</p>
+      }
+
+      <div class="grid">
+        <div class="field">
+          <label for="produtoId">Produto <span class="req" aria-hidden="true">*</span></label>
+          <select id="produtoId" formControlName="produtoId" class="control"
+            [class.is-invalid]="isInvalid('produtoId')"
+            [attr.aria-invalid]="isInvalid('produtoId')"
+            [attr.aria-describedby]="isInvalid('produtoId') ? 'produtoId-error' : null"
+            [disabled]="carregandoProdutos">
+            <option value="" disabled>Selecione...</option>
+            @for (opt of produtos; track opt.value) {
+              <option [value]="opt.value">{{ opt.label }}</option>
+            }
+          </select>
+          @if (carregandoProdutos) {
+            <small class="text-muted">Carregando produtos...</small>
+          } @else if (isInvalid('produtoId')) {
+            <small class="error" id="produtoId-error" role="alert">{{ errorMessage('produtoId') }}</small>
+          }
+        </div>
+
+        <div class="field">
+          <label for="maquinaId">Máquina <span class="req" aria-hidden="true">*</span></label>
+          <select id="maquinaId" formControlName="maquinaId" class="control"
+            [class.is-invalid]="isInvalid('maquinaId')"
+            [attr.aria-invalid]="isInvalid('maquinaId')"
+            [attr.aria-describedby]="isInvalid('maquinaId') ? 'maquinaId-error' : null"
+            [disabled]="carregandoMaquinas">
+            <option value="" disabled>Selecione...</option>
+            @for (opt of maquinas; track opt.value) {
+              <option [value]="opt.value">{{ opt.label }}</option>
+            }
+          </select>
+          @if (carregandoMaquinas) {
+            <small class="text-muted">Carregando máquinas...</small>
+          } @else if (isInvalid('maquinaId')) {
+            <small class="error" id="maquinaId-error" role="alert">{{ errorMessage('maquinaId') }}</small>
+          }
+        </div>
+
+        <div class="field">
+          <label for="moldeId">Molde <span class="req" aria-hidden="true">*</span></label>
+          <select id="moldeId" formControlName="moldeId" class="control"
+            [class.is-invalid]="isInvalid('moldeId')"
+            [attr.aria-invalid]="isInvalid('moldeId')"
+            [attr.aria-describedby]="isInvalid('moldeId') ? 'moldeId-error' : null"
+            [disabled]="carregandoMoldes">
+            <option value="" disabled>Selecione...</option>
+            @for (opt of moldes; track opt.value) {
+              <option [value]="opt.value">{{ opt.label }}</option>
+            }
+          </select>
+          @if (carregandoMoldes) {
+            <small class="text-muted">Carregando moldes...</small>
+          } @else if (isInvalid('moldeId')) {
+            <small class="error" id="moldeId-error" role="alert">{{ errorMessage('moldeId') }}</small>
+          }
+        </div>
+
+        <div class="field">
+          <label for="cicloSegundos">Tempo de ciclo (s) <span class="req" aria-hidden="true">*</span></label>
+          <input type="number" inputmode="decimal" min="1" id="cicloSegundos" formControlName="cicloSegundos" class="control"
+            [class.is-invalid]="isInvalid('cicloSegundos')"
+            [attr.aria-invalid]="isInvalid('cicloSegundos')"
+            [attr.aria-describedby]="isInvalid('cicloSegundos') ? 'cicloSegundos-error' : null" />
+          @if (isInvalid('cicloSegundos')) {
+            <small class="error" id="cicloSegundos-error" role="alert">{{ errorMessage('cicloSegundos') }}</small>
+          }
+        </div>
+
+        <div class="field field--full">
+          <label class="toggle" for="ativo">
+            <input id="ativo" type="checkbox" role="switch" class="toggle__input" formControlName="ativo" />
+            <span>Ativo</span>
+          </label>
+        </div>
+      </div>
+    </div>
+
+    <div class="card__footer">
+      <button type="button" class="btn btn--outline" (click)="onCancel()" [disabled]="salvando()">Cancelar</button>
+      <button type="submit" class="btn btn--primary" [disabled]="salvando()">
+        @if (salvando()) {
+          <span class="spinner" aria-hidden="true"></span>
+          Salvando...
+        } @else {
+          <span aria-hidden="true">✓</span> Confirmar inclusão
+        }
+      </button>
+    </div>
+  </form>
+</section>

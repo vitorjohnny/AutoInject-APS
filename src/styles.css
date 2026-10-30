@@ -49,3 +49,53 @@ img {
   display: block;
   max-width: 100%;
 }
+
+/* shadcn-style chart (ngx-charts) */
+.grafico--producao {
+  width: 100%;
+}
+
+.grafico--producao .gridline-path {
+  stroke: #f1f5f9;
+}
+
+.grafico--producao .gridline-path-vertical {
+  display: none;
+}
+
+.grafico--producao .grid-panel.odd rect {
+  fill: none;
+}
+
+.grafico--producao .tick text {
+  fill: #64748b;
+  font-size: 12px;
+}
+
+.grafico--producao path.bar {
+  fill: #232522;
+}
+
+.grafico--producao g[ngx-charts-bar]:nth-child(9) path.bar {
+  fill: #4f52e0;
+}
+
+.ngx-charts-tooltip-content.type-popover {
+  padding: 8px 10px;
+  border: 1px solid #e2e8f0;
+  border-radius: 8px;
+  background: #ffffff;
+  box-shadow: 0 4px 12px rgba(15, 23, 42, 0.08);
+  color: #0f172a;
+  font-size: 12px;
+}
+
+.ngx-charts-tooltip-content .tooltip-label {
+  padding: 0 0 4px;
+  font-size: 12px;
+}
+
+.ngx-charts-tooltip-content .tooltip-val {
+  font-size: 13px;
+  font-weight: 600;
+}

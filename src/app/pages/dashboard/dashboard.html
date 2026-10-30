@@ -1,1 +1,129 @@
-<p>dashboard works!</p>
+<div class="dashboard">
+  <header class="dashboard__header">
+    <span class="dashboard__eyebrow">PAINEL OPERACIONAL</span>
+    <h1 class="dashboard__title">Visão geral da produção</h1>
+    <p class="dashboard__subtitle">
+      Acompanhe a execução, os prazos e a capacidade das máquinas em um único lugar.
+    </p>
+  </header>
+
+  <section class="dashboard__cards">
+    @for (item of indicadores; track item.titulo) {
+      <article class="summary-card">
+        <span class="summary-card__icon">
+          <svg [lucideIcon]="item.icone" [size]="16" />
+        </span>
+        <div class="summary-card__valor">{{ item.valor }}</div>
+        <div class="summary-card__titulo">{{ item.titulo }}</div>
+        <div class="summary-card__descricao">{{ item.descricao }}</div>
+      </article>
+    }
+  </section>
+
+  <section class="dashboard__grafico">
+    <article class="painel-card">
+      <div class="painel-card__header">
+        <div>
+          <h2 class="painel-card__titulo">Produção mensal</h2>
+          <p class="painel-card__descricao">Peças produzidas em 2026 · mês atual em destaque</p>
+        </div>
+      </div>
+
+      <hr class="divider" />
+
+      <div class="grafico grafico--producao">
+        <ngx-charts-bar-vertical
+          [results]="producaoMensal"
+          [animations]="false"
+          [gradient]="false"
+          [xAxis]="true"
+          [yAxis]="true"
+          [showXAxisLabel]="false"
+          [showYAxisLabel]="false"
+          [showGridLines]="true"
+          [roundEdges]="true"
+          (select)="selecionarMes($event)"
+        />
+      </div>
+    </article>
+  </section>
+
+  <section class="dashboard__main">
+    <article class="painel-card painel-card--carga">
+      <div class="painel-card__header">
+        <div>
+          <h2 class="painel-card__titulo">Carga planejada por máquina</h2>
+          <p class="painel-card__descricao">
+            Itens ordenados pela sequência do planejamento publicado
+          </p>
+        </div>
+        <button type="button" class="btn btn--ghost" (click)="verFila()">Ver fila</button>
+      </div>
+
+      <hr class="divider" />
+
+      @for (maquina of maquinas; track maquina.codigo; let last = $last) {
+        <div class="maquina">
+          <div class="maquina__topo">
+            <div class="maquina__info">
+              <span class="maquina__codigo">{{ maquina.codigo }}</span>
+              <span class="maquina__descricao">{{ maquina.descricao }}</span>
+            </div>
+            <span class="maquina__status status-{{ maquina.status.chave }}">
+              {{ maquina.status.label }}
+            </span>
+          </div>
+
+          <div
+            class="progresso"
+            role="progressbar"
+            [attr.aria-valuenow]="maquina.progresso"
+            aria-valuemin="0"
+            aria-valuemax="100"
+          >
+            <div class="progresso__barra" [style.width.%]="maquina.progresso"></div>
+          </div>
+
+          <div class="maquina__rodape">
+            <span>Carga planejada</span>
+            <span>{{ maquina.progresso }}%</span>
+          </div>
+
+          @if (!last) {
+            <hr class="divider maquina__divisor" />
+          }
+        </div>
+      }
+    </article>
+
+    <article class="painel-card painel-card--pcp">
+      <div class="painel-card__header">
+        <div>
+          <h2 class="painel-card__titulo">Atenção do PCP</h2>
+          <p class="painel-card__descricao">Indicadores que pedem ação</p>
+        </div>
+      </div>
+
+      <hr class="divider" />
+
+      @for (alerta of alertas; track alerta.titulo) {
+        <div class="alerta">
+          <svg class="alerta__icone" [lucideIcon]="alerta.icone" [size]="16" />
+          <div class="alerta__texto">
+            <span class="alerta__titulo">{{ alerta.titulo }}</span>
+            <span class="alerta__descricao">{{ alerta.descricao }}</span>
+          </div>
+        </div>
+      }
+
+      <div class="painel-card__acoes">
+        <button type="button" class="btn btn--primary" (click)="consultarOrdens()">
+          Consultar ordens
+        </button>
+        <button type="button" class="btn btn--outline" (click)="registrarApontamento()">
+          Registrar apontamento
+        </button>
+      </div>
+    </article>
+  </section>
+</div>

@@ -1,5 +1,5 @@
 <aside
-  class="sticky top-0 flex h-screen w-20 shrink-0 flex-col border-r border-dark/5 bg-surface transition-[width] duration-200 ease-out lg:w-[230px]"
+  class="sticky top-0 flex h-screen w-16 shrink-0 flex-col border-r border-dark/5 bg-surface transition-[width] duration-200 ease-out lg:w-[230px]"
 >
   <div class="flex items-center gap-3 px-2 py-5 lg:px-3">
     <span
@@ -15,35 +15,77 @@
 
   <nav class="flex-1 overflow-y-auto px-2 py-2 lg:px-3" aria-label="Menu principal">
     <ul class="flex flex-col gap-1">
-      @for (item of items; track item.route) {
-        <li>
-          <a
-            class="flex h-10 items-center justify-center gap-3 rounded-xl text-sm font-medium text-dark/70 transition-colors duration-150 hover:bg-dark/5 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary lg:justify-start lg:px-3"
-            [routerLink]="item.route"
-            routerLinkActive="bg-primary! text-white! hover:bg-primary!"
-            [routerLinkActiveOptions]="{ exact: true }"
-            ariaCurrentWhenActive="page"
-            [attr.title]="item.label"
-          >
-            <svg [lucideIcon]="item.icon" [size]="18" class="shrink-0" />
-            <span class="hidden truncate lg:inline">{{ item.label }}</span>
-          </a>
-        </li>
+      @for (entrada of entradas; track $index) {
+        @switch (entrada.tipo) {
+          @case ('secao') {
+            <li class="hidden lg:block">
+              <p
+                class="px-3 pt-4 pb-1 text-[10px] font-semibold uppercase tracking-wider text-muted"
+                aria-hidden="true"
+              >
+                {{ entrada.label }}
+              </p>
+            </li>
+          }
+          @case ('item') {
+            <li>
+              <a
+                class="flex h-10 items-center justify-center gap-3 rounded-xl text-sm font-medium text-dark/70 transition-colors duration-150 hover:bg-dark/5 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary lg:justify-start lg:px-3"
+                [routerLink]="entrada.route"
+                routerLinkActive="bg-primary! text-white! hover:bg-primary!"
+                [routerLinkActiveOptions]="{ exact: true }"
+                ariaCurrentWhenActive="page"
+                [attr.title]="entrada.label"
+              >
+                <svg [lucideIcon]="entrada.icon" [size]="18" class="shrink-0" />
+                <span class="hidden truncate lg:inline">{{ entrada.label }}</span>
+              </a>
+            </li>
+          }
+          @case ('grupo') {
+            <li>
+              <button
+                type="button"
+                class="flex h-10 items-center justify-center gap-3 rounded-xl text-sm font-medium text-dark/70 transition-colors duration-150 hover:bg-dark/5 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary lg:justify-start lg:px-3"
+                [attr.aria-expanded]="gruposAbertos[entrada.chave]"
+                [attr.title]="entrada.label"
+                (click)="alternarGrupo(entrada.chave)"
+              >
+                <svg [lucideIcon]="entrada.icon" [size]="18" class="shrink-0" />
+                <span class="hidden min-w-0 flex-1 truncate text-left lg:inline">
+                  {{ entrada.label }}
+                </span>
+                <svg
+                  lucideChevronDown
+                  [size]="14"
+                  class="hidden shrink-0 transition-transform duration-150 lg:inline"
+                  [class.rotate-180]="gruposAbertos[entrada.chave]"
+                />
+              </button>
+
+              @if (gruposAbertos[entrada.chave]) {
+                <ul class="mt-1 flex flex-col gap-1">
+                  @for (filho of entrada.children; track filho.route) {
+                    <li>
+                      <a
+                        class="flex h-9 items-center justify-center gap-3 rounded-xl text-[13px] font-medium text-dark/60 transition-colors duration-150 hover:bg-dark/5 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary lg:justify-start lg:px-3 lg:pl-8"
+                        [routerLink]="filho.route"
+                        routerLinkActive="bg-primary! text-white! hover:bg-primary!"
+                        [routerLinkActiveOptions]="{ exact: true }"
+                        ariaCurrentWhenActive="page"
+                        [attr.title]="filho.label"
+                      >
+                        <svg [lucideIcon]="filho.icon" [size]="16" class="shrink-0" />
+                        <span class="hidden truncate lg:inline">{{ filho.label }}</span>
+                      </a>
+                    </li>
+                  }
+                </ul>
+              }
+            </li>
+          }
+        }
       }
     </ul>
   </nav>
-
-  <div class="border-t border-dark/5 px-2 py-3 lg:px-3">
-    <a
-      class="flex h-10 items-center justify-center gap-3 rounded-xl text-sm font-medium text-dark/70 transition-colors duration-150 hover:bg-dark/5 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary lg:justify-start lg:px-3"
-      routerLink="/parametros"
-      routerLinkActive="bg-primary! text-white! hover:bg-primary!"
-      [routerLinkActiveOptions]="{ exact: true }"
-      ariaCurrentWhenActive="page"
-      title="Configurações"
-    >
-      <svg lucideSettings [size]="18" class="shrink-0" />
-      <span class="hidden lg:inline">Configurações</span>
-    </a>
-  </div>
 </aside>
