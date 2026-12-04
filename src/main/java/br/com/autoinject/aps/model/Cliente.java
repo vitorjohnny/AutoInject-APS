@@ -4,6 +4,7 @@ import jakarta.persistence.*;
 import lombok.*;
 
 import java.time.LocalDateTime;
+import java.util.List;
 
 @Entity
 @Table(name = "clientes")
@@ -41,6 +42,12 @@ public class Cliente {
     @Builder.Default
     @Column(name = "ativo", nullable = false)
     private Boolean ativo = true;
+
+    @OneToMany(mappedBy = "cliente", cascade = CascadeType.REMOVE, orphanRemoval = true, fetch = FetchType.LAZY)
+    private List<Produto> produtos;
+
+    @OneToMany(mappedBy = "cliente", cascade = CascadeType.REMOVE, orphanRemoval = true, fetch = FetchType.LAZY)
+    private List<OrdemProducao> ordens;
 
     @Column(name = "created_at", nullable = false, updatable = false)
     private LocalDateTime createdAt;

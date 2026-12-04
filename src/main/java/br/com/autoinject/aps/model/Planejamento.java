@@ -4,6 +4,7 @@ import jakarta.persistence.*;
 import lombok.*;
 
 import java.time.LocalDateTime;
+import java.util.List;
 
 @Entity
 @Table(name = "planejamentos")
@@ -31,6 +32,9 @@ public class Planejamento {
 
     @Column(name = "data_fim", nullable = false)
     private LocalDateTime dataFim;
+
+    @OneToMany(mappedBy = "planejamento", cascade = CascadeType.REMOVE, orphanRemoval = true, fetch = FetchType.LAZY)
+    private List<ItemPlanejamento> itens;
 
     @Builder.Default
     @Column(name = "ativo", nullable = false)

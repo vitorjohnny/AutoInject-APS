@@ -4,6 +4,7 @@ import jakarta.persistence.*;
 import lombok.*;
 
 import java.time.LocalDateTime;
+import java.util.List;
 
 @Entity
 @Table(name = "maquinas")
@@ -41,6 +42,15 @@ public class Maquina {
     @Builder.Default
     @Column(name = "maquina_fixa", nullable = false)
     private Boolean maquinaFixa = true;
+
+    @Column(name = "quantidade_trocadores")
+    private Integer quantidadeTrocadores;
+
+    @OneToMany(mappedBy = "maquina", cascade = CascadeType.REMOVE, orphanRemoval = true, fetch = FetchType.LAZY)
+    private List<ItemPlanejamento> itens;
+
+    @OneToMany(mappedBy = "maquina", cascade = CascadeType.REMOVE, orphanRemoval = true, fetch = FetchType.LAZY)
+    private List<ParametroProducao> parametros;
 
     @Builder.Default
     @Column(name = "ativo", nullable = false)

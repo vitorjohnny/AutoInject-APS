@@ -4,6 +4,7 @@ import jakarta.persistence.*;
 import lombok.*;
 
 import java.time.LocalDateTime;
+import java.util.List;
 
 @Entity
 @Table(name = "ordens_producao")
@@ -30,6 +31,9 @@ public class OrdemProducao {
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "produto_id", nullable = false)
     private Produto produto;
+
+    @OneToMany(mappedBy = "ordemProducao", cascade = CascadeType.REMOVE, orphanRemoval = true, fetch = FetchType.LAZY)
+    private List<ItemPlanejamento> itens;
 
     @Column(name = "quantidade_planejada", nullable = false)
     private Integer quantidadePlanejada;

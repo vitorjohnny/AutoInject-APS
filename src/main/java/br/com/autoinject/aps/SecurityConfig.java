@@ -28,4 +28,12 @@ public class SecurityConfig {
             .formLogin(form -> form.disable());
         return http.build();
     }
+
+    /**
+     * AVISO DE SEGURANÇA:
+     * Esta configuração permite acesso irrestrito a todos os endpoints (permitAll).
+     * NÃO usar em produção sem implementar autenticação e controle de acesso adequados.
+     * Para ambiente de produção, substitua por um SecurityConfig com autenticação
+     * (ex: Spring Security com login, roles e autorização por endpoint).
+     */
 }

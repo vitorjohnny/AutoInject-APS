@@ -4,6 +4,7 @@ import jakarta.persistence.*;
 import lombok.*;
 
 import java.time.LocalDateTime;
+import java.util.List;
 
 @Entity
 @Table(name = "moldes")
@@ -31,6 +32,12 @@ public class Molde {
 
     @Column(name = "situacao", nullable = false, length = 20)
     private String situacao;
+
+    @OneToMany(mappedBy = "molde", cascade = CascadeType.REMOVE, orphanRemoval = true, fetch = FetchType.LAZY)
+    private List<ItemPlanejamento> itens;
+
+    @OneToMany(mappedBy = "molde", cascade = CascadeType.REMOVE, orphanRemoval = true, fetch = FetchType.LAZY)
+    private List<ParametroProducao> parametros;
 
     @Builder.Default
     @Column(name = "ativo", nullable = false)
