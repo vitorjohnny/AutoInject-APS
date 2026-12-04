@@ -1,129 +1,307 @@
 <div class="dashboard">
+  <!-- Header -->
   <header class="dashboard__header">
-    <span class="dashboard__eyebrow">PAINEL OPERACIONAL</span>
-    <h1 class="dashboard__title">Visão geral da produção</h1>
-    <p class="dashboard__subtitle">
-      Acompanhe a execução, os prazos e a capacidade das máquinas em um único lugar.
-    </p>
+    <div class="dashboard__header-content">
+      <span class="dashboard__eyebrow">PAINEL OPERACIONAL</span>
+      <h1 class="dashboard__title">Visão Geral da Produção</h1>
+      <p class="dashboard__subtitle">
+        Acompanhe pedidos, quantidades, prazos e andamento da produção em tempo real.
+      </p>
+    </div>
+    <div class="dashboard__actions">
+      <button type="button" class="btn btn--ghost" (click)="carregar()" [disabled]="carregando || reconectando">
+        <svg lucideRefreshCw [size]="16" /> {{ reconectando ? 'Reconectando...' : 'Atualizar' }}
+      </button>
+      <button type="button" class="btn btn--primary" (click)="abrirOrdens()">Ordens de produção</button>
+    </div>
   </header>
 
-  <section class="dashboard__cards">
-    @for (item of indicadores; track item.titulo) {
-      <article class="summary-card">
-        <span class="summary-card__icon">
-          <svg [lucideIcon]="item.icone" [size]="16" />
-        </span>
-        <div class="summary-card__valor">{{ item.valor }}</div>
-        <div class="summary-card__titulo">{{ item.titulo }}</div>
-        <div class="summary-card__descricao">{{ item.descricao }}</div>
-      </article>
-    }
-  </section>
+  <!-- Mensagens -->
+  @if (reconectando) {
+    <div class="dashboard__feedback dashboard__feedback--reconnect">
+      <svg lucideRefreshCw [size]="18" /> {{ erro }}
+    </div>
+  }
+  @if (erro && !reconectando) {
+    <div class="dashboard__feedback dashboard__feedback--error">{{ erro }}</div>
+  }
 
-  <section class="dashboard__grafico">
-    <article class="painel-card">
-      <div class="painel-card__header">
-        <div>
-          <h2 class="painel-card__titulo">Produção mensal</h2>
-          <p class="painel-card__descricao">Peças produzidas em 2026 · mês atual em destaque</p>
-        </div>
+  <!-- Métricas principais -->
+  <section class="dashboard__metrics">
+    <article class="metric-card metric-card--total">
+      <div class="metric-card__icon">
+        <svg lucideClipboardList [size]="28" />
       </div>
+      <div class="metric-card__content">
+        <div class="metric-card__value">{{ ordens.length }}</div>
+        <div class="metric-card__label">Ordens na carteira</div>
+        <div class="metric-card__subtitle">Total de ordens ativas</div>
+      </div>
+    </article>
 
-      <hr class="divider" />
+    <article class="metric-card metric-card--producao">
+      <div class="metric-card__icon">
+        <svg lucideFactory [size]="28" />
+      </div>
+      <div class="metric-card__content">
+        <div class="metric-card__value">{{ emProducao }}</div>
+        <div class="metric-card__label">Em produção</div>
+        <div class="metric-card__subtitle">Com apontamento iniciado</div>
+      </div>
+    </article>
 
-      <div class="grafico grafico--producao">
-        <ngx-charts-bar-vertical
-          [results]="producaoMensal"
-          [animations]="false"
-          [gradient]="false"
-          [xAxis]="true"
-          [yAxis]="true"
-          [showXAxisLabel]="false"
-          [showYAxisLabel]="false"
-          [showGridLines]="true"
-          [roundEdges]="true"
-          (select)="selecionarMes($event)"
-        />
+    <article class="metric-card metric-card--produzido">
+      <div class="metric-card__icon">
+        <svg lucidePackageCheck [size]="28" />
+      </div>
+      <div class="metric-card__content">
+        <div class="metric-card__value">{{ totalProduzido | number:'1.0-0' }} / {{ totalPlanejado | number:'1.0-0' }}</div>
+        <div class="metric-card__label">Produzido / Planejado</div>
+        <div class="metric-card__subtitle">{{ totalPlanejado > 0 ? ((totalProduzido / totalPlanejado) * 100).toFixed(0) : 0 }}% concluído</div>
+      </div>
+    </article>
+
+    <article class="metric-card metric-card--atraso">
+      <div class="metric-card__icon">
+        <svg lucideCalendarClock [size]="28" />
+      </div>
+      <div class="metric-card__content">
+        <div class="metric-card__value">{{ emAtraso }}</div>
+        <div class="metric-card__label">Prazos vencidos</div>
+        <div class="metric-card__subtitle">Ordens não concluídas após entrega</div>
       </div>
     </article>
   </section>
 
-  <section class="dashboard__main">
-    <article class="painel-card painel-card--carga">
-      <div class="painel-card__header">
+  <!-- Conteúdo principal -->
+  <div class="dashboard__main">
+
+    <!-- Coluna principal: Tabela de ordens -->
+    <article class="dashboard__panel">
+      <div class="dashboard__panel-header">
         <div>
-          <h2 class="painel-card__titulo">Carga planejada por máquina</h2>
-          <p class="painel-card__descricao">
-            Itens ordenados pela sequência do planejamento publicado
-          </p>
+          <h2 class="dashboard__panel-title">Itens de venda</h2>
+          <p class="dashboard__panel-subtitle">Situação baseada nos apontamentos e quantidades registradas.</p>
         </div>
-        <button type="button" class="btn btn--ghost" (click)="verFila()">Ver fila</button>
+        <span class="dashboard__panel-badge">{{ ordens.length }} ordem{{ ordens.length !== 1 ? 's' : '' }}</span>
       </div>
 
-      <hr class="divider" />
+      <div class="dashboard__table-wrap">
+        <table class="dashboard__table">
+          <thead>
+            <tr>
+              <th>Ordem</th>
+              <th>Cliente</th>
+              <th>Produto</th>
+              <th>Entrega</th>
+              <th>Qtd. Planejada</th>
+              <th>Qtd. Produzida</th>
+              <th>Progresso</th>
+              <th>Situação</th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (ordem of ordens; track ordem.id) {
+              <tr [class.dashboard__row--atrasado]="atrasada(ordem)">
+                <td>
+                  <div class="dashboard__order-number">{{ ordem.numero }}</div>
+                </td>
+                <td>
+                  <div class="dashboard__cell-flex">
+                    <span class="dashboard__cell-primary">{{ ordem.clienteRazaoSocial || ordem.clienteCodigo || '—' }}</span>
+                  </div>
+                </td>
+                <td>
+                  <div class="dashboard__cell-flex">
+                    <span class="dashboard__cell-primary">{{ ordem.produtoCodigo }}</span>
+                    <span class="dashboard__cell-secondary">{{ ordem.produtoDescricao }}</span>
+                  </div>
+                </td>
+                <td>
+                  <div class="dashboard__cell-flex">
+                    <span class="dashboard__cell-primary">{{ formatarData(ordem.dataEntrega) }}</span>
+                    @if (atrasada(ordem)) {
+                      <span class="badge badge--atraso">Atrasada</span>
+                    }
+                  </div>
+                </td>
+                <td>{{ (ordem.quantidadePlanejada || 0) | number:'1.0-0' }}</td>
+                <td>{{ (ordem.quantidadeProduzida || 0) | number:'1.0-0' }}</td>
+                <td>
+                  <div class="progress-bar">
+                    <div class="progress-bar__fill"
+                         [style.width.%]="progresso(ordem)"
+                         [class.progress-bar__fill--danger]="progresso(ordem) > 0 && progresso(ordem) < 50 && atrasada(ordem)"
+                         [class.progress-bar__fill--success]="progresso(ordem) === 100"></div>
+                  </div>
+                  <span class="progress-text">{{ progresso(ordem) }}%</span>
+                </td>
+                <td>
+                  <span class="status-badge"
+                        [class.status-badge--planejada]="status(ordem) === 'PLANEJADA'"
+                        [class.status-badge--producao]="status(ordem) === 'EM PRODUÇÃO'"
+                        [class.status-badge--concluida]="status(ordem) === 'CONCLUÍDA'">
+                    {{ status(ordem) }}
+                  </span>
+                </td>
+              </tr>
+            } @empty {
+              @if (!carregando && !erro) {
+                <tr>
+                  <td colspan="8" class="dashboard__empty">
+                    <svg lucideInbox [size]="48" />
+                    <p>Nenhuma ordem de produção cadastrada.</p>
+                    <button class="btn btn--primary" (click)="abrirOrdens()">Criar primeira ordem</button>
+                  </td>
+                </tr>
+              }
+            }
+          </tbody>
+        </table>
+      </div>
 
-      @for (maquina of maquinas; track maquina.codigo; let last = $last) {
-        <div class="maquina">
-          <div class="maquina__topo">
-            <div class="maquina__info">
-              <span class="maquina__codigo">{{ maquina.codigo }}</span>
-              <span class="maquina__descricao">{{ maquina.descricao }}</span>
+      <!-- Paginação -->
+      <div class="dashboard__pagination">
+        <span class="dashboard__pagination-info">
+          Exibindo {{ inicioRegistro }} a {{ fimRegistro }} de {{ totalRegistros }} ordens
+        </span>
+        <nav class="dashboard__pagination-controls">
+          <button type="button" class="pagination-btn" [disabled]="paginaAtual === 0" (click)="primeiraPagina()">
+            <svg lucideChevronsLeft [size]="16" />
+          </button>
+          <button type="button" class="pagination-btn" [disabled]="paginaAtual === 0" (click)="paginaAnterior()">
+            <svg lucideChevronLeft [size]="16" />
+          </button>
+          <span class="pagination-page">Página {{ paginaAtual + 1 }} de {{ totalPaginas }}</span>
+          <button type="button" class="pagination-btn" [disabled]="paginaAtual >= totalPaginas - 1" (click)="proximaPagina()">
+            <svg lucideChevronRight [size]="16" />
+          </button>
+          <button type="button" class="pagination-btn" [disabled]="paginaAtual >= totalPaginas - 1" (click)="ultimaPagina()">
+            <svg lucideChevronsRight [size]="16" />
+          </button>
+        </nav>
+        <div class="dashboard__pagination-select">
+          <label>Exibir:</label>
+          <select class="pagination-select" [value]="tamanhoPagina" (change)="mudarTamanhoPagina($any($event.target).value)">
+            @for (opcao of opcoesPagina; track opcao) {
+              <option [value]="opcao">{{ opcao }}</option>
+            }
+          </select>
+        </div>
+      </div>
+    </article>
+
+    <!-- Sidebar: Máquinas, Alertas, Gráfico -->
+    <aside class="dashboard__sidebar">
+
+      <!-- Máquinas -->
+      <section class="dashboard__panel dashboard__panel--machines">
+        <div class="dashboard__panel-header">
+          <div>
+            <h2 class="dashboard__panel-title">Máquinas</h2>
+            <p class="dashboard__panel-subtitle">Carga de produção por equipamento</p>
+          </div>
+        </div>
+        <div class="machines-list">
+          @for (m of maquinasResumo; track m.codigo) {
+            <div class="machine-card">
+              <div class="machine-card__header">
+                <span class="machine-card__code">{{ m.codigo }}</span>
+                <span class="machine-card__status-badge status-badge--producao">{{ m.situacao }}</span>
+              </div>
+              <div class="machine-card__name">{{ m.nome }}</div>
+              <div class="machine-card__progress">
+                <div class="progress-bar">
+                  <div class="progress-bar__fill"
+                       [style.width.%]="m.totalPlanejado ? arredondar((m.totalProduzido / m.totalPlanejado) * 100) : 0"></div>
+                </div>
+                <div class="machine-card__progress-text">
+                  {{ m.totalProduzido }} / {{ m.totalPlanejado }} peças
+                </div>
+              </div>
+              <div class="machine-card__footer">
+                <span>{{ m.totalOrdens }} ordem{{ m.totalOrdens !== 1 ? 's' : '' }}</span>
+              </div>
             </div>
-            <span class="maquina__status status-{{ maquina.status.chave }}">
-              {{ maquina.status.label }}
-            </span>
-          </div>
-
-          <div
-            class="progresso"
-            role="progressbar"
-            [attr.aria-valuenow]="maquina.progresso"
-            aria-valuemin="0"
-            aria-valuemax="100"
-          >
-            <div class="progresso__barra" [style.width.%]="maquina.progresso"></div>
-          </div>
-
-          <div class="maquina__rodape">
-            <span>Carga planejada</span>
-            <span>{{ maquina.progresso }}%</span>
-          </div>
-
-          @if (!last) {
-            <hr class="divider maquina__divisor" />
+          } @empty {
+            <div class="dashboard__empty">
+              <p>Nenhuma máquina com ordens atribuídas.</p>
+            </div>
           }
         </div>
-      }
-    </article>
+      </section>
 
-    <article class="painel-card painel-card--pcp">
-      <div class="painel-card__header">
-        <div>
-          <h2 class="painel-card__titulo">Atenção do PCP</h2>
-          <p class="painel-card__descricao">Indicadores que pedem ação</p>
-        </div>
-      </div>
-
-      <hr class="divider" />
-
-      @for (alerta of alertas; track alerta.titulo) {
-        <div class="alerta">
-          <svg class="alerta__icone" [lucideIcon]="alerta.icone" [size]="16" />
-          <div class="alerta__texto">
-            <span class="alerta__titulo">{{ alerta.titulo }}</span>
-            <span class="alerta__descricao">{{ alerta.descricao }}</span>
+      <!-- Alertas -->
+      <section class="dashboard__panel dashboard__panel--alerts">
+        <div class="dashboard__panel-header">
+          <div>
+            <h2 class="dashboard__panel-title">Alertas</h2>
+            <p class="dashboard__panel-subtitle">Itens que requerem atenção</p>
           </div>
         </div>
-      }
+        <div class="alerts-list">
+          @for (a of alertas; track a.ordem + a.titulo) {
+            <div class="alert-card"
+                 [class.alert-card--atraso]="a.tipo === 'atraso'"
+                 [class.alert-card--parada]="a.tipo === 'parada'"
+                 [class.alert-card--baixo]="a.tipo === 'baixo-progresso'">
+              <div class="alert-card__icon">
+                <svg *ngIf="a.tipo === 'atraso'" lucideCalendarClock [size]="18" />
+                <svg *ngIf="a.tipo === 'parada'" lucideFactory [size]="18" />
+                <svg *ngIf="a.tipo === 'baixo-progresso'" lucidePackageCheck [size]="18" />
+              </div>
+              <div class="alert-card__content">
+                <div class="alert-card__title">{{ a.titulo }}</div>
+                <div class="alert-card__desc">{{ a.descricao }} · <strong>{{ a.ordem }}</strong></div>
+              </div>
+            </div>
+          } @empty {
+            <div class="dashboard__empty">
+              <p>Não há alertas no momento.</p>
+            </div>
+          }
+        </div>
+      </section>
 
-      <div class="painel-card__acoes">
-        <button type="button" class="btn btn--primary" (click)="consultarOrdens()">
-          Consultar ordens
-        </button>
-        <button type="button" class="btn btn--outline" (click)="registrarApontamento()">
-          Registrar apontamento
-        </button>
-      </div>
-    </article>
-  </section>
+      <!-- Gráfico de produção mensal -->
+      <section class="dashboard__panel dashboard__panel--chart">
+        <div class="dashboard__panel-header">
+          <div>
+            <h2 class="dashboard__panel-title">Produção mensal</h2>
+            <p class="dashboard__panel-subtitle">Peças produzidas nos últimos 12 meses</p>
+          </div>
+        </div>
+        <div class="chart-container">
+          <svg class="chart--bar" viewBox="0 0 700 280" preserveAspectRatio="none">
+            <defs>
+              <linearGradient id="chartGrad" x1="0%" y1="0%" x2="0%" y2="100%">
+                <stop offset="0%" stop-color="var(--color-primary)" stop-opacity="1" />
+                <stop offset="100%" stop-color="rgba(79, 82, 224, 0.4)" stop-opacity="1" />
+              </linearGradient>
+            </defs>
+            <!-- Eixos -->
+            <line x1="50" y1="30" x2="50" y2="240" stroke="#d1d5db" stroke-width="1" />
+            <line x1="50" y1="240" x2="680" y2="240" stroke="#d1d5db" stroke-width="1" />
+
+            <!-- Barras e rótulos -->
+            @for (p of pontosGrafico; track p.mes; let i = $index) {
+              <g>
+                <rect [attr.x]="60 + i * 52"
+                      [attr.y]="140 - p.produzido * 1.5"
+                      [attr.width]="36"
+                      [attr.height]="p.produzido * 1.5"
+                      fill="url(#chartGrad)"
+                      rx="4" />
+                <text [attr.x]="78 + i * 52" [attr.y]="255" text-anchor="middle" font-size="10" fill="#6b7280">{{ p.mes }}</text>
+                @if (p.produzido > 0) {
+                  <text [attr.x]="78 + i * 52" [attr.y]="135 - p.produzido * 1.5" text-anchor="middle" font-size="10" fill="#4f52e0" font-weight="700">{{ p.produzido }}</text>
+                }
+              </g>
+            }
+          </svg>
+        </div>
+      </section>
+
+    </aside>
+  </div>
 </div>

@@ -247,7 +247,15 @@ export class Produtos implements OnInit {
       },
       error: (erro: unknown) => {
         console.error('Erro ao excluir produto:', erro);
-        this.erro = 'Não foi possível excluir o produto.';
+        const status = (erro as any)?.status;
+        const mensagem = (erro as any)?.error?.message || (erro as any)?.message || 'Não foi possível excluir o produto.';
+        if (status === 0) {
+          this.erro = 'Servidor não está respondendo. Verifique se o backend está rodando em http://localhost:8080.';
+        } else if (status === 409) {
+          this.erro = 'Não é possível excluir: existem registros vinculados a este produto.';
+        } else {
+          this.erro = mensagem;
+        }
       }
     });
   }

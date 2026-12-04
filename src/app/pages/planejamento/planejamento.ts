@@ -18,10 +18,12 @@ import {
   LucidePencil,
   LucideSearch,
   LucideSun,
-  LucideTrash2
+  LucideTrash2,
+  LucideUpload,
 } from '@lucide/angular';
 
 import { ItemPlanejamentoService, ItemPlanejamentoApi } from '../../services/item-planejamento';
+import { ImportacaoCarteiraService } from '../../services/importacao-carteira';
 
 type StatusTarefa = 'planejado' | 'producao' | 'concluido';
 type FiltroStatus = 'todos' | StatusTarefa;
@@ -64,19 +66,13 @@ interface DiaSemana {
   selector: 'app-planejamento',
   standalone: true,
   imports: [
-    LucideCalendar,
-    LucideClock,
-    LucideCheckCircle,
     LucideChevronLeft,
     LucideChevronRight,
     LucideRefreshCw,
     LucideDynamicIcon,
     LucideMoon,
     LucidePlus,
-    LucidePencil,
-    LucideSearch,
-    LucideSun,
-    LucideTrash2
+    LucideUpload,
   ],
   styleUrl: './planejamento.css',
   templateUrl: './planejamento.html'
@@ -85,6 +81,7 @@ export class Planejamento implements OnInit, OnDestroy {
 
   private readonly router = inject(Router);
   private readonly itemPlanejamentoService = inject(ItemPlanejamentoService);
+  private readonly importacaoCarteiraService = inject(ImportacaoCarteiraService);
 
   private atualizacaoSubscription: Subscription | null = null;
 
@@ -107,6 +104,8 @@ export class Planejamento implements OnInit, OnDestroy {
 
   carregando = false;
   erro = '';
+  importando = false;
+  mensagemImportacao = '';
 
   ngOnInit(): void {
     this.inicializarSemanaAtual();
@@ -388,6 +387,27 @@ export class Planejamento implements OnInit, OnDestroy {
 
   novoPlanejamento(): void {
     this.router.navigate(['/registro-planejamento']);
+  }
+
+  importarCarteira(event: Event): void {
+    const input = event.target as HTMLInputElement;
+    const arquivo = input.files?.[0];
+    if (!arquivo) return;
+    this.importando = true;
+    this.mensagemImportacao = '';
+    this.importacaoCarteiraService.importar(arquivo).subscribe({
+      next: resumo => {
+        this.importando = false;
+        this.mensagemImportacao = `Importação concluída: ${resumo.linhasLidas} linhas, ${resumo.ordensImportadas} ordens e ${resumo.itensCronogramaImportados} itens no cronograma.`;
+        this.carregarItensPlanejamento();
+        input.value = '';
+      },
+      error: erro => {
+        this.importando = false;
+        this.mensagemImportacao = erro?.error?.message || 'Não foi possível importar a planilha. Confira se é um arquivo .xlsx com a aba CARTEIRA_JULHO.';
+        input.value = '';
+      }
+    });
   }
 
   private iniciarAtualizacaoAutomatica(): void {

@@ -1,0 +1,109 @@
+<div class="importacao__estado-inicial">
+  <div class="importacao__drop-zone"
+       [class.importacao__drop-zone--ativo]="dropAtivo()"
+       (dragover)="onDragOver($event)"
+       (dragleave)="onDragLeave($event)"
+       (drop)="onDrop($event)"
+       (click)="abrirSeletorArquivos($event, fileInput)">
+    <svg lucideUpload [size]="32" class="importacao__icone" />
+    <p class="importacao__texto">Arraste arquivos aqui ou <strong>clique para selecionar</strong></p>
+    <input type="file" #fileInput multiple hidden accept=".xlsx,.csv" (change)="selecionarArquivos($event)" />
+  </div>
+
+  <div *ngIf="arquivos().length > 0" class="importacao__lista">
+    <div *ngFor="let arquivo of arquivos(); let i = index" class="importacao__item" [class.importacao__item--invalido]="arquivo.invalido">
+      <svg lucideUpload [size]="16" class="importacao__icone-arquivo" />
+      <div class="importacao__info">
+        <span class="importacao__nome">{{ arquivo.arquivo.name }}</span>
+        <span class="importacao__meta">{{ arquivo.tipo }} • {{ arquivo.tamanho }}</span>
+      </div>
+      <span *ngIf="arquivo.invalido" class="importacao__alerta">{{ arquivo.motivo }}</span>
+      <button type="button" class="importacao__remover" (click)="removerArquivo(i)" aria-label="Remover arquivo">
+        <svg lucideX [size]="14" />
+      </button>
+    </div>
+  </div>
+
+  <div class="importacao__acoes">
+    <button type="button" class="importacao__botao-enviar" (click)="enviarArquivo()" [disabled]="enviando()">
+      <svg lucideRefreshCw [size]="16" /> {{ enviando() ? 'Analisando...' : 'Enviar para análise' }}
+    </button>
+    <button type="button" class="importacao__botao-limpar" (click)="limpar()">Limpar</button>
+    <button type="button" class="importacao__botao-excluir-tudo" (click)="limpar()" [disabled]="arquivos().length === 0 && !preview() && !resultado()">
+      <svg lucideTrash2 [size]="14" /> Excluir tudo
+    </button>
+  </div>
+
+  <p *ngIf="erro()" class="importacao__mensagem-erro">{{ erro() }}</p>
+</div>
+
+<div *ngIf="preview() && !resultado()" class="importacao__estado-preview">
+  <div class="importacao__preview">
+    <div class="importacao__preview-header">
+      <span class="importacao__preview-arquivo">{{ previewArquivo }}</span>
+      <span class="importacao__preview-tamanho">{{ previewTamanho }} bytes</span>
+    </div>
+    <div class="importacao__resumo">
+      <span class="importacao__contador"><strong>{{ previewValidos }}</strong> válidos</span>
+      <span *ngIf="previewParaAtualizar > 0" class="importacao__contador importacao__contador--atualizar">{{ previewParaAtualizar }} para atualizar</span>
+      <span class="importacao__contador importacao__contador--erro">{{ previewInvalidos }} com inconsistências</span>
+      <span class="importacao__contador">{{ previewLidas }} lidos</span>
+    </div>
+
+    <div *ngIf="temErros" class="importacao__erros">
+      <strong>Erros encontrados:</strong>
+      <ul class="importacao__lista-erros">
+        <li *ngFor="let erro of previewErros; let i = index">Linha {{ erro.linha }} – {{ erro.mensagem }}</li>
+      </ul>
+    </div>
+
+    <div class="importacao__registros">
+      <strong>Dados que serão importados:</strong>
+      <ul class="importacao__lista-registros">
+        <li *ngFor="let registro of previewRegistros; let i = index" [class.importacao__registro--existe]="registro.jaExiste">
+          {{ registro.tipo }}: {{ registro.identificador }} – {{ registro.resumo }}
+          <span *ngIf="registro.jaExiste" class="importacao__registro-badge">atualizar</span>
+        </li>
+      </ul>
+    </div>
+
+    <div class="importacao__acoes">
+      <button type="button" class="importacao__botao-confirmar" (click)="confirmarImportacao()" [disabled]="confirmando() || previewValidos === 0">
+        <svg lucideCheck [size]="16" /> {{ confirmando() ? 'Confirmando...' : 'Confirmar importação' }}
+      </button>
+      <button type="button" class="importacao__botao-cancelar" (click)="limpar()">Cancelar</button>
+    </div>
+  </div>
+</div>
+
+<div *ngIf="resultado()" class="importacao__estado-resultado">
+  <div class="importacao__resultado importacao__resultado--sucesso">
+    <h3>Importação concluída</h3>
+    <p><strong>Arquivo:</strong> {{ resultado()?.arquivo }}</p>
+    <p><strong>Clientes:</strong> {{ resultado()?.clientesImportados }} | <strong>Produtos:</strong> {{ resultado()?.produtosImportados }} | <strong>Ordens:</strong> {{ resultado()?.ordensImportadas }}</p>
+    <p><strong>Máquinas:</strong> {{ resultado()?.maquinasImportados }} | <strong>Moldes:</strong> {{ resultado()?.moldesImportados }} | <strong>Parâmetros:</strong> {{ resultado()?.parametrosImportados }} | <strong>Itens planejamento:</strong> {{ resultado()?.itensCronogramaImportados }}</p>
+    <button type="button" class="importacao__botao-novo" (click)="limpar()">Importar outro arquivo</button>
+  </div>
+</div>
+
+<div *ngIf="historico().length > 0" class="importacao__historico">
+  <h3>Histórico de importações</h3>
+  <ul class="importacao__lista-historico">
+    <li *ngFor="let h of historico()" class="importacao__item-historico">
+      <div class="importacao__historico-info">
+        <span class="importacao__historico-arquivo">{{ h.nomeArquivo }}</span>
+        <span class="importacao__historico-data">{{ h.dataImportacao }}</span>
+        <span class="importacao__historico-status [h.status]">{{ h.status }}</span>
+        <span class="importacao__historico-contador">{{ h.registrosValidos }} válidos · {{ h.registrosInvalidos }} inválidos</span>
+      </div>
+      <button type="button" class="importacao__botao-excluir-historico" (click)="excluirHistorico(h.id)" aria-label="Excluir histórico">
+        <svg lucideTrash2 [size]="14" />
+      </button>
+    </li>
+  </ul>
+</div>
+
+<div *ngIf="carregandoHistorico()" class="importacao__carregando">
+  <svg lucideClock [size]="16" class="importacao__spinner" />
+  <span>Carregando histórico...</span>
+</div>

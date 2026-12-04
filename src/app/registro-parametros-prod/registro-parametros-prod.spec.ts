@@ -8,12 +8,11 @@ describe('RegistroParametrosProd', () => {
   let host: HTMLElement;
 
   const validValue = {
-    "produto": "1",
-    "maquina": "1",
-    "molde": "1",
-    "numeroCavidades": 2,
-    "tempoCiclo": 10,
-    "tempoSetup": 10
+    "produtoId": "1",
+    "maquinaId": "1",
+    "moldeId": "1",
+    "cicloSegundos": 10,
+    "ativo": true
   };
 
   const submit = () => {

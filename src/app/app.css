@@ -19,6 +19,12 @@
   background: var(--color-bg);
 }
 
+@media (min-width: 1024px) {
+  .app-content {
+    padding-left: calc(230px + var(--space-md));
+  }
+}
+
 .app-content > * {
   display: block;
 }

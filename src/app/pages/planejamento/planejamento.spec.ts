@@ -27,7 +27,7 @@ describe('Planejamento', () => {
   it('should render every planned order on the board', () => {
     const tarefas = (fixture.nativeElement as HTMLElement).querySelectorAll('.tarefa');
     expect(tarefas.length).toBe(10);
-    expect(component.totalTarefas).toBe(10);
+    expect(component.totalOrdens).toBe(10);
   });
 
   it('should filter the board when a status is selected', async () => {

@@ -38,9 +38,9 @@ describe('Produtos', () => {
   });
 
   it('should sort records when a column is selected', () => {
-    component.ordenarPor('nome');
+    component.ordenarPor('descricao');
     expect(component.direcao).toBe('asc');
-    component.ordenarPor('nome');
+    component.ordenarPor('descricao');
     expect(component.direcao).toBe('desc');
   });
 });

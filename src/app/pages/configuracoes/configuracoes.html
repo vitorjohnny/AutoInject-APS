@@ -10,10 +10,12 @@
       <button
         type="button"
         class="configuracoes__topbar-tema"
-        title="Alternar tema"
+        [title]="temaEscuro() ? 'Alternar para modo claro' : 'Alternar para modo escuro'"
         aria-label="Alternar tema"
+        (click)="toggleTema()"
       >
-        <svg lucideSun [size]="16" />
+        <svg *ngIf="!temaEscuro()" lucideSun [attr.size]="16" />
+        <svg *ngIf="temaEscuro()" lucideMoon [attr.size]="16" />
       </button>
       <div class="configuracoes__avatar" aria-hidden="true">MK</div>
     </div>
@@ -97,6 +99,60 @@
           </button>
         </div>
       }
+    </article>
+    <article class="configuracoes__card configuracoes__card--importacao">
+      <div class="configuracoes__card-header">
+        <div>
+          <h2 class="configuracoes__card-titulo">Importação de arquivos</h2>
+          <p class="configuracoes__card-descricao">Importe documentos e planilhas para atualizar as informações operacionais do AutoInject APS.</p>
+        </div>
+        <span class="configuracoes__badge">Nova seção</span>
+      </div>
+
+      <hr class="configuracoes__divisor" />
+
+      <app-importacao-arquivos></app-importacao-arquivos>
+    </article>
+
+    <article class="configuracoes__card configuracoes__card--limpeza">
+      <div class="configuracoes__card-header">
+        <div>
+          <h2 class="configuracoes__card-titulo">Limpeza do banco de dados</h2>
+          <p class="configuracoes__card-descricao">Exclua todas as informações importadas e cadastradas para deixar o sistema limpo.</p>
+        </div>
+        <span class="configuracoes__badge">Ação irreversível</span>
+      </div>
+
+      <hr class="configuracoes__divisor" />
+
+      <div class="configuracoes__campos">
+        <label class="configuracoes__campo">
+          <span class="configuracoes__campo-label">Confirme digitando DELETE</span>
+          <input
+            type="text"
+            class="configuracoes__input"
+            placeholder="DELETE"
+            [(ngModel)]="codigoConfirmacao"
+            (input)="erroLimpeza.set(null)"
+            maxlength="6"
+            uppercase
+          />
+        </label>
+      </div>
+
+      <div class="configuracoes__acoes-limpeza">
+        <button
+          type="button"
+          class="configuracoes__botao-limpar-tudo"
+          (click)="limparTudo()"
+          [disabled]="!podeLimpar() || limpando()"
+        >
+          <svg lucideTrash2 [size]="16" />
+          {{ limpando() ? 'Limpando...' : 'Limpar tudo' }}
+        </button>
+      </div>
+
+      <p *ngIf="erroLimpeza()" class="configuracoes__mensagem-limpeza">{{ erroLimpeza() }}</p>
     </article>
   </div>
 </div>

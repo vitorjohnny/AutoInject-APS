@@ -26,11 +26,22 @@
       <p class="planejamento__subtitulo">Matriz de máquinas por dias da semana.</p>
     </div>
 
-    <button type="button" class="planejamento__botao-novo" (click)="novoPlanejamento()">
-      <svg lucidePlus [size]="16" />
-      Novo planejamento
-    </button>
+    <div class="planejamento__acoes">
+      <label class="planejamento__botao-importar" [class.planejamento__botao-importar--ocupado]="importando">
+        <svg lucideUpload [size]="16" />
+        {{ importando ? 'Importando...' : 'Importar carteira + cronograma' }}
+        <input type="file" accept=".xlsx" [disabled]="importando" (change)="importarCarteira($event)" />
+      </label>
+      <button type="button" class="planejamento__botao-novo" (click)="novoPlanejamento()">
+        <svg lucidePlus [size]="16" />
+        Novo planejamento
+      </button>
+    </div>
   </section>
+
+  @if (mensagemImportacao) {
+    <div class="planejamento__importacao" role="status">{{ mensagemImportacao }}</div>
+  }
 
   <section class="planejamento__indicadores">
     @for (indicador of indicadores; track indicador.titulo) {

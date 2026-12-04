@@ -251,17 +251,21 @@ export class Clientes implements OnInit {
 
     this.clienteService.excluir(cliente.id).subscribe({
       next: () => {
-        // Se a última linha da página foi removida,
-        // volta uma página quando necessário.
         if (this.clientes.length === 1 && this.paginaAtual > 0) {
           this.paginaAtual--;
         }
-
         this.carregarClientes();
       },
       error: erro => {
         console.error('Erro ao excluir cliente:', erro);
-        this.erro = 'Não foi possível excluir o cliente.';
+        const mensagem = erro?.error?.message || erro?.message || 'Não foi possível excluir o cliente.';
+        if (erro?.status === 0) {
+          this.erro = 'Servidor não está respondendo. Verifique se o backend está rodando em http://localhost:8080.';
+        } else if (erro?.status === 409) {
+          this.erro = 'Não é possível excluir: existem registros vinculados a este cliente.';
+        } else {
+          this.erro = mensagem;
+        }
       }
     });
   }
