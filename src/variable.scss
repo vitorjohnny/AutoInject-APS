@@ -1,0 +1,75 @@
+// Paleta da marca MAKKO — usada em todo o projeto via var(--makko-*)
+// Ajuste os valores abaixo para a paleta oficial da MAKKO quando definida.
+
+:root {
+    // Fundo / superfícies
+    --makko-bg: #141414; // fundo do app (levemente mais profundo)
+    --makko-bg-deep: #0f0f0f; // camada inferior / gradiente
+    --makko-surface: #1e1e1e; // cards / painéis
+    --makko-surface-raised: #242424; // elevação sutil
+    --makko-surface-active: #2a2a2a; // item selecionado / hover forte
+    --makko-surface-gradient: linear-gradient(160deg, #242424 0%, #1c1c1c 55%, #191919 100%);
+
+    // Texto (contraste AA sobre --makko-bg/#141414 e --makko-surface/#1e1e1e)
+    --makko-text-primary: #ffffff;
+    --makko-text-secondary: #d4d4d4;
+    --makko-text-muted: #a8a8a8;
+    --makko-text-subtle: #949494; // ≥4.5:1 sobre fundos escuros
+
+    // Cor de destaque da marca (accent)
+    --makko-accent: #00d4ff;
+    --makko-accent-strong: #33e0ff;
+    --makko-accent-dim: rgba(0, 212, 255, 0.14);
+    --makko-accent-glow: rgba(0, 212, 255, 0.35);
+    --makko-accent-contrast: #101418; // texto sobre --makko-accent
+
+    // Bordas
+    --makko-border: #2e2e2e;
+    --makko-border-strong: #3a3a3a;
+    --makko-border-accent: rgba(0, 212, 255, 0.45);
+
+    // Sombras / elevação (industrial premium)
+    --makko-shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.35);
+    --makko-shadow: 0 8px 24px rgba(0, 0, 0, 0.38);
+    --makko-shadow-lg: 0 16px 40px rgba(0, 0, 0, 0.45);
+    --makko-glow-accent: 0 0 0 1px rgba(0, 212, 255, 0.22), 0 8px 28px rgba(0, 212, 255, 0.12);
+    --makko-inset-highlight: inset 0 1px 0 rgba(255, 255, 255, 0.04);
+
+    // Status semânticos (usar sempre estes tokens, nunca hex solto)
+    --makko-danger: #f87171;
+    --makko-danger-contrast: #ffffff;
+    --makko-danger-dim: rgba(248, 113, 113, 0.14);
+    --makko-warn: #fbbf24;
+    --makko-warn-contrast: #171717;
+    --makko-warn-dim: rgba(251, 191, 36, 0.14);
+    --makko-success: #4ade80;
+    --makko-success-contrast: #101418;
+    --makko-success-dim: rgba(74, 222, 128, 0.14);
+    --makko-info: #60a5fa;
+    --makko-info-contrast: #101418;
+    --makko-info-dim: rgba(96, 165, 250, 0.14);
+
+    // Espaçamento / raio
+    --makko-radius-sm: 6px;
+    --makko-radius: 10px;
+    --makko-radius-lg: 14px;
+    --makko-space: 24px;
+
+    // Geometria bento (layout — sem cores novas)
+    --makko-radius-frame: 28px;
+    --makko-radius-card: 22px;
+    --makko-frame-pad: 12px;
+    --makko-gap: 12px;
+    --makko-rail-w: 64px;
+    --makko-rail-expanded: 240px;
+    --makko-bento-side: 280px;
+
+    // Movimento
+    --makko-transition: 0.18s ease;
+    --makko-ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+// Breakpoints compartilhados (espelhados em media queries, pois CSS vars
+// não são permitidas em @media — manter em sincronia):
+//   --bp-md:  960px  → sidebar vira drawer
+//   --bp-sm:  640px  → grids de formulário em 1 coluna
